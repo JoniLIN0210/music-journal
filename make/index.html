@@ -170,7 +170,8 @@ kbd { display: inline-block; min-width: 26px; text-align: center; font: 700 12px
 .faq dt { font-family: var(--cjk); font-weight: 700; font-size: 16px; }
 .faq dd { font-family: var(--cjk); color: var(--g3); margin-top: 8px; max-width: 32em; }
 .foot { margin-top: 140px; background: var(--fg); color: var(--bg); padding-top: 18px; padding-bottom: 28px; display: flex; justify-content: space-between; gap: 16px; }
-.foot a { text-decoration: underline; text-underline-offset: 3px; }
+.foot .zh { font-size: 13px; font-weight: 600; }
+@media (max-width: 600px) { .foot { flex-direction: column; } }
 
 @media (max-width: 900px) {
   .hero { min-height: 0; padding-top: 32px; row-gap: 56px; }
@@ -274,12 +275,12 @@ kbd { display: inline-block; min-width: 26px; text-align: center; font: 700 12px
       <div><dt>为什么有的部分是空的？</dt><dd>听歌排行如果在网易云里设成了不公开，或者今年才开始用网易云，对应的部分会自动隐藏。年度之歌和年度艺人是用每个月前几名累加估算的。</dd></div>
       <div><dt>怎么更新或删除？</dt><dd>在网易云页面再点一次书签，就会用最新数据覆盖。生成的页面左下角有“清除数据”，点了就从这台电脑上删掉。</dd></div>
       <div><dt>生成的页面别人能看到吗？</dt><dd>只存在你这台电脑上，别人打开网址看到的是示例。想给朋友看，就用页面左下角的“下载这一页”，把文件发给对方。</dd></div>
-      <div><dt>这是网易云官方的吗？</dt><dd>不是，是一个个人做的小项目，和网易云音乐没有关系。</dd></div>
+      <div><dt>这是网易云官方的吗？</dt><dd>不是，是 Joni 个人做的小项目，和网易云音乐没有关系。</dd></div>
     </dl>
   </section>
 </main>
 
-<footer class="foot pad cap"><span>Listening Journal · 听歌手记</span><a href="../">By JoniLin →</a></footer>
+<footer class="foot pad"><span class="cap">Listening Journal · Designed by Joni</span><span class="zh">疑问 / 合作：小红书「阅读档案馆」</span></footer>
 
 <script src="../assets/stats.js"></script>
 <script>

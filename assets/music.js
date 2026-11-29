@@ -1,9 +1,6 @@
-/* 背景音乐：你播放次数最多的那首（数据里的 allTime[0]，现在是《Why Baby Why》），单曲循环。
-   音源都是官方的，不转存音频：
-   1. 网易云官方外链（完整版；部分地区 / 部分版权歌曲放不了）；
-   2. 放不了时改用 Apple Music 官方 30 秒试听片段，循环播放（附 Apple Music 链接）；
-   3. 都放不了时，放勃拉姆斯《第三交响曲》（Musopen，CC0，Wikimedia Commons）。
-   访客自己生成的页面（?me）不放背景音乐。
+/* 背景音乐：你播放次数最多的那首（数据里的 allTime[0]，现在是《Why Baby Why》），完整版单曲循环。
+   音频放在 assets/audio/ 里，按歌曲 id 对应；没有对应音频（或加载失败）时，放勃拉姆斯《第三交响曲》
+   （Musopen，CC0，Wikimedia Commons）。访客自己生成的页面（?me）不放背景音乐。
    浏览器不允许有声音的自动播放，所以第一次点击或按键时淡入；暂停后会记住，不再自动响起；
    在主页和年度报告之间切换时从原来的位置接着放。 */
 (() => {
@@ -12,13 +9,12 @@
   // Wikimedia 文件名里的空格要写成下划线
   const T = (path, name) => { const f = encodeURIComponent(name.replace(/ /g, '_')); return { ogg: `${C}${path}/${f}`, mp3: `${C}transcoded/${path}/${f}/${f}.mp3` }; };
   const TOP = ((window.MUSIC || {}).allTime || [])[0];
-  // Apple Music 官方试听片段（iTunes Search API 查到的 previewUrl）
-  const PREVIEW = { 509531185: { mp3: 'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/ea/eb/ea/eaebea88-7ed7-78ae-fc82-9feb9747285e/mzaf_14644975225776326738.plus.aac.p.m4a',
-    page: 'https://music.apple.com/hk/album/why-baby-why/1498499581?i=1498499869' } };
-  const topInfo = TOP ? { top: true, t: TOP.n, by: TOP.a.join(' / '), zh: `你循环最多的一首${TOP.pc ? ` · 放了 ${TOP.pc.toLocaleString('en-US')} 遍` : ''}` } : null;
+  // 第一名的完整音频（相对 assets/ 目录）
+  const HERE = document.currentScript && document.currentScript.src;
+  const AUDIO = { 509531185: 'audio/why-baby-why.mp3' };
   const LIST = [
-    ...(TOP ? [{ ...topInfo, mp3: `https://music.163.com/song/media/outer/url?id=${TOP.id}.mp3`, page: `https://music.163.com/#/song?id=${TOP.id}`, src: '网易云音乐 ↗' }] : []),
-    ...(TOP && PREVIEW[TOP.id] ? [{ ...topInfo, ...PREVIEW[TOP.id], zh: topInfo.zh + ' · 试听片段', src: 'Apple Music ↗' }] : []),
+    ...(TOP && AUDIO[TOP.id] && HERE ? [{ top: true, t: TOP.n, by: TOP.a.join(' / '), zh: `你循环最多的一首${TOP.pc ? ` · 放了 ${TOP.pc.toLocaleString('en-US')} 遍` : ''}`,
+      mp3: new URL(AUDIO[TOP.id], HERE).href, page: `https://music.163.com/#/song?id=${TOP.id}`, src: '在网易云听 ↗' }] : []),
     { t: 'Symphony No. 3 · III. Poco allegretto', zh: '勃拉姆斯 · 第三交响曲 · 第三乐章', note: '在你喜欢的音乐里', ...T('b/b9', 'Brahms, Symphony No. 3 in F Major, Op. 90 - III. Poco allegretto.ogg'),
       page: 'https://commons.wikimedia.org/wiki/File:Brahms,_Symphony_No._3_in_F_Major,_Op._90_-_III._Poco_allegretto.ogg' },
     { t: 'Symphony No. 3 · II. Andante', zh: '勃拉姆斯 · 第三交响曲 · 第二乐章', note: '同一部交响曲的慢板', ...T('2/2a', 'Brahms, Symphony No. 3 in F Major, Op. 90 - II. Andante.ogg'),
