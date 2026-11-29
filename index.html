@@ -15,28 +15,27 @@
 .top nav a:hover, .top nav a.on { opacity: 1; }
 .top .live { display: flex; align-items: center; gap: 10px; }
 
-/* ---------- 首屏 ---------- */
-.hero { position: relative; height: calc(100vh - 40px); min-height: 620px; overflow: hidden; display: flex; flex-direction: column; }
-.hero-meta { display: flex; justify-content: space-between; padding-top: 24px; position: relative; z-index: 3; }
-/* 右边：第一名的封套，黑胶从左边滑出来 */
-.hero-art { position: absolute; right: calc(var(--pad) * 2); top: 47%; width: min(60vh, 40vw); aspect-ratio: 1; transform: translateY(-50%); perspective: 1400px; z-index: 1; }
-.ha-tilt { position: absolute; inset: 0; transform-style: preserve-3d; will-change: transform; }
-.ha-sleeve { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 2; background: var(--g1); box-shadow: 0 50px 90px -40px rgba(0,0,0,.55), 0 2px 6px rgba(0,0,0,.08); will-change: transform, opacity; opacity: 0; }
-.ha-vinyl { position: absolute; top: 2.5%; left: 2.5%; width: 95%; aspect-ratio: 1; border-radius: 50%; z-index: 1; opacity: 0; box-shadow: 0 30px 60px -20px rgba(0,0,0,.5); will-change: transform; }
-.ha-vinyl .spin { position: absolute; inset: 0; border-radius: 50%; will-change: transform; }
-.ha-vinyl .lbl { position: absolute; inset: 34%; border-radius: 50%; background: center / cover; }
-.ha-vinyl .lbl::after { content: ''; position: absolute; left: 50%; top: 50%; width: 9px; height: 9px; margin: -4.5px; border-radius: 50%; background: var(--bg); }
-/* 左边：大数字，压在黑胶上的部分反成白色 */
-.hero-main { position: relative; z-index: 2; margin-top: auto; margin-bottom: 196px; mix-blend-mode: difference; color: #fff; will-change: transform; }
-.hero-main h1 { font-size: clamp(110px, 19vw, 330px); margin-left: -0.05em; }
-.hero-sub { display: flex; gap: 28px; margin-top: 34px; }
-/* 底部：像唱片封底的署名 */
-.credits { position: absolute; left: 0; right: 0; bottom: 84px; z-index: 3; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: var(--pad); }
-.credits > div { border-top: 1px solid var(--line); padding-top: 12px; opacity: 0; transform: translateY(14px); animation: cl-in .9s cubic-bezier(.2,.7,.2,1) forwards; animation-delay: calc(1.3s + var(--i) * 110ms); }
-.credits dd { margin-top: 8px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.credits dd b { font-family: var(--cjk); font-size: clamp(16px, 1.35vw, 20px); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.credits dd span { font-family: var(--cjk); font-size: 12px; color: var(--g3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-@media (prefers-reduced-motion: reduce) { .credits > div { opacity: 1; transform: none; animation: none; } .ha-sleeve, .ha-vinyl { opacity: 1; } }
+/* ---------- 首屏：封面墙从深处飞来，往下滚推进到第一名 ---------- */
+.hero { position: relative; height: 300vh; margin-top: -40px; background: #0A0A0A; color: #fff; }
+.hx-pin { position: sticky; top: 0; height: 100vh; overflow: hidden; }
+.hx-stage { position: absolute; inset: 0; perspective: 1000px; perspective-origin: 50% 50%; }
+.hx-space { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-style: preserve-3d; will-change: transform; }
+.hx-c { position: absolute; display: block; max-width: none; object-fit: cover; background: #161616; opacity: 0; backface-visibility: hidden; }
+.hx-shade { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 70% 60% at 50% 52%, rgba(10,10,10,.42), rgba(10,10,10,.86)); will-change: opacity; }
+.hx-title { position: absolute; inset: 40px 0 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; pointer-events: none; will-change: transform, opacity; }
+.hx-title h1 { font-size: clamp(120px, 23vw, 400px); text-shadow: 0 10px 60px rgba(0,0,0,.45); }
+.hx-kick { opacity: .75; margin-bottom: 22px; }
+.hx-sub { display: flex; gap: 28px; margin-top: 26px; opacity: .8; }
+.hx-sub, .hx-kick { transform: translateY(12px); opacity: 0; transition: opacity 1s, transform 1s cubic-bezier(.2,.7,.2,1); }
+.hero.go .hx-sub, .hero.go .hx-kick { transform: none; opacity: .8; }
+.hero.go .hx-sub { transition-delay: .5s; }
+.hx-focus { position: absolute; left: 0; right: 0; bottom: 112px; display: flex; flex-direction: column; gap: 8px; opacity: 0; pointer-events: none; text-shadow: 0 2px 30px rgba(0,0,0,.5); }
+.hx-focus b { font-family: var(--cjk); font-size: clamp(40px, 6vw, 96px); font-weight: 900; line-height: 1.05; }
+.hx-focus span:last-child { font-family: var(--cjk); font-size: clamp(14px, 1.3vw, 18px); opacity: .85; }
+.hx-hint { position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 10px; opacity: .6; }
+.hx-hint i { width: 1px; height: 36px; background: linear-gradient(#fff, transparent); animation: hint 1.8s ease-in-out infinite; transform-origin: top; }
+@keyframes hint { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); } 100% { transform: scaleY(1); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .hero { height: 100vh; } .hx-c { opacity: 1; } .hx-sub, .hx-kick { opacity: .8; transform: none; } .hx-hint i { animation: none; } }
 /* ---------- 首屏：数字像机械计数器一样滚到位，一句话逐句浮现 ---------- */
 #h-num { display: inline-flex; }
 .od { display: inline-block; height: .84em; overflow: hidden; }
@@ -53,9 +52,9 @@
 /* ---------- 时间隧道：钉住的一屏，滚动穿过每一年 ---------- */
 .tunnel { position: relative; margin: 24px calc(-1 * var(--pad)) 96px; }
 .tn-pin { position: sticky; top: 0; height: 100vh; overflow: hidden; background: #0A0A0A; color: #fff; }
-.tn-stage { position: absolute; inset: 0; perspective: 900px; perspective-origin: 50% 50%; }
+.tn-stage { position: absolute; inset: 0; perspective: 760px; perspective-origin: 50% 50%; }
 .tn-space { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-style: preserve-3d; will-change: transform; }
-.tn-c { --w: clamp(84px, 9vw, 150px); position: absolute; width: var(--w); height: var(--w); left: calc(var(--w) / -2); top: calc(var(--w) / -2); display: block; }
+.tn-c { --w: clamp(96px, 11vw, 190px); position: absolute; width: var(--w); height: var(--w); left: calc(var(--w) / -2); top: calc(var(--w) / -2); display: block; }
 .tn-c img { width: 100%; height: 100%; object-fit: cover; background: #1a1a1a; }
 .tn-c:hover img { outline: 2px solid #fff; outline-offset: 3px; }
 .tn-label { background: radial-gradient(ellipse 34% 30% at 50% 50%, rgba(10,10,10,.78), rgba(10,10,10,0) 100%); }
@@ -74,25 +73,13 @@
 .tn-bar i { position: absolute; left: 0; top: 0; height: 1px; background: #fff; }
 .tn-hint { opacity: .45; text-align: right; }
 
-/* ---------- 每部分结尾：下一部分 ---------- */
-.bridge { display: grid; grid-template-columns: 2fr 10fr auto; align-items: baseline; gap: var(--pad); margin-top: 120px; padding: 22px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--hair); transition: padding .3s cubic-bezier(.2,.7,.2,1), background .2s; }
-.bridge b { font-family: var(--cjk); font-size: clamp(20px, 2vw, 28px); font-weight: 700; }
-#artists-sec, #years, #now { padding-top: 64px; }   /* 上一部分结尾的“下一部分”已经做了过渡 */
-.bridge i { font-style: normal; font-size: 22px; transition: transform .3s; }
-.bridge:hover { padding-left: 12px; padding-right: 12px; background: var(--g1); }
-.bridge:hover i { transform: translateY(4px); }
-.sub-h { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; margin-top: 96px; border-top: 1px solid var(--line); padding-top: 14px; }
+.tl { margin-top: 120px; }
 /* 时间范围切换 */
 .tabs { display: inline-flex; border: 1px solid var(--fg); flex: none; }
 .tabs button { background: none; border: 0; padding: 10px 16px; cursor: pointer; color: inherit; font-family: var(--cjk); letter-spacing: .02em; text-transform: none; font-size: 12px; font-weight: 600; transition: background .2s, color .2s; }
 .tabs button + button { border-left: 1px solid var(--fg); }
 .tabs button.on { background: var(--fg); color: var(--bg); }
 .tabs button:not(.on):hover { background: var(--g1); }
-/* 每部分标题右边：统一的口径说明 */
-.sec-h .scope { grid-column: 9 / 13; display: flex; flex-direction: column; gap: 6px; padding-top: 6px; }
-.scope div { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 8px; font-size: 12px; line-height: 1.5; }
-.scope dt { color: var(--g3); font-family: var(--cjk); }
-.scope dd { font-family: var(--cjk); }
 /* 2026 每个月最常听的艺人 */
 .mart { display: grid; gap: 8px; align-items: end; margin-top: 8px; }
 .mart li { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; cursor: default; min-width: 0; }
@@ -105,18 +92,14 @@
 .mart li.hl .art.round { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--fg); }
 .mart b { font-family: var(--cjk); font-size: 13px; font-weight: 700; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mart .cap { font-size: 10px; letter-spacing: .02em; }
-.sub > .cap small { display: block; margin-top: 4px; font-size: 10px; }
 .week5 { margin-top: 0; }
-.sub-h + .filt { margin-top: 20px; }
+.sh + .filt { margin-top: 0; }
 
 /* ---------- 唱片箱 ---------- */
 #songs { overflow-x: clip; }   /* 两侧的唱片会伸出屏幕，不能把页面撑宽 */
 .crate { position: relative; margin-top: 24px; }
 .crate-pin { position: sticky; top: 40px; height: calc(100vh - 40px); display: flex; flex-direction: column; justify-content: center; }
-.crate-h { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; border-top: 1px solid var(--line); padding-top: 14px; }
-.hd { display: flex; flex-direction: column; gap: 6px; }
-.hd b { font-family: var(--cjk); font-size: clamp(22px, 2.2vw, 30px); font-weight: 700; line-height: 1.2; }
-.hd .src { font-family: var(--cjk); font-size: 12px; color: var(--g3); max-width: 46em; line-height: 1.6; }
+.crate-pin .sh { margin-bottom: 0; }
 .crate-stage { --s: min(clamp(190px, 24vw, 340px), calc((100vh - 380px) / 1.2)); position: relative; height: calc(var(--s) * 1.2); margin-top: 16px; perspective: 1400px; perspective-origin: 50% 40%;
   display: flex; align-items: center; justify-content: center; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; outline: none; }
 .crate-stage:active { cursor: grabbing; }
@@ -145,14 +128,23 @@
 .is-out .ci-go [data-pull] { background: var(--fg); color: var(--bg); }
 @media (prefers-reduced-motion: reduce) { .rk .vin { transition: none; } .rk .vin .spin { animation: none; } }
 
-/* ---------- 章节 ---------- */
-.sec { padding-top: 120px; }
-.sec-h { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--pad); border-top: 1px solid var(--line); padding-top: 14px; margin-bottom: 40px; }
-.sec-h .n { grid-column: 1 / 3; }
-.sec-h h2 { grid-column: 3 / 9; font-size: clamp(56px, 8vw, 128px); }
-.sec-h h2 small { display: block; font-family: var(--cjk); font-size: 20px; font-weight: 600; letter-spacing: 0; text-transform: none; margin-top: 14px; line-height: 1.3; }
-.sec-h p { grid-column: 9 / 13; color: var(--g3); font-family: var(--cjk); font-size: 13px; padding-top: 6px; }
-
+/* ---------- 章节：两级标题 ----------
+   一级（每一部分）：2px 粗线 + 编号 + 超大英文 + 一行中文；
+   二级（部分里的每一块）：1px 细线 + 小编号 + 中文标题。编号用 CSS 计数器，隐藏的块不占号。 */
+main { counter-reset: ch; }
+.sec { padding-top: 200px; counter-increment: ch; counter-reset: sub; }
+.ch-h { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--pad); border-top: 2px solid var(--fg); padding-top: 18px; margin-bottom: 48px; }
+.ch-no { grid-column: 1 / 3; display: flex; flex-direction: column; gap: 10px; }
+.ch-no::before { content: counter(ch, decimal-leading-zero); font-size: clamp(40px, 4.4vw, 72px); font-stretch: 62%; font-weight: 800; line-height: .84; }
+.ch-t { grid-column: 3 / 13; display: flex; align-items: flex-end; flex-wrap: wrap; column-gap: 28px; row-gap: 12px; }
+.ch-t h2 { font-size: clamp(88px, 13vw, 220px); margin-left: -.04em; }
+.ch-t p { font-family: var(--cjk); font-size: clamp(18px, 1.7vw, 24px); font-weight: 700; padding-bottom: .5em; }
+.sh { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--pad); align-items: end; border-top: 1px solid var(--line); padding-top: 16px; margin-bottom: 28px; counter-increment: sub; }
+.sh .sn { grid-column: 1 / 3; align-self: start; padding-top: 4px; }
+.sh .sn::before { content: counter(ch, decimal-leading-zero) "." counter(sub); }
+.sh h3 { grid-column: 3 / 10; font-family: var(--cjk); font-size: clamp(22px, 2.2vw, 32px); font-weight: 800; line-height: 1.2; }
+.sh .aside { grid-column: 10 / 13; justify-self: end; text-align: right; }
+.sh .aside.wide { grid-column: 8 / 13; }
 /* ---------- 01 TOP ---------- */
 .list { margin-top: 56px; border-top: 1px solid var(--line); }
 .row { display: grid; grid-template-columns: 48px 52px minmax(0, 4fr) minmax(0, 3fr) 48px minmax(0, 3fr) 72px; gap: 16px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--hair); }
@@ -194,19 +186,6 @@
 .dec b { font-size: 56px; font-stretch: 62%; font-weight: 800; line-height: .9; }
 
 
-/* ---------- 06 PLAYLISTS ---------- */
-.pls { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 28px var(--pad); }
-.pls a { position: relative; }
-.pls .sl { position: relative; display: block; }
-.pls .sl .art { position: relative; z-index: 1; }
-.pls .sl .vd { position: absolute; inset: 3%; transition: transform .6s cubic-bezier(.2,.7,.2,1); }
-.pls .sl .vd .lbl { position: absolute; inset: 33%; border-radius: 50%; background: center / cover; }
-.pls a:hover .sl .vd { transform: translateY(-15%) rotate(40deg); }
-.pls a .t { font-family: var(--cjk); font-weight: 600; margin-top: 10px; line-height: 1.3; }
-.subs { margin-top: 64px; border-top: 1px solid var(--line); columns: 2; column-gap: var(--pad); }
-.subs li { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; border-bottom: 1px solid var(--hair); break-inside: avoid; font-family: var(--cjk); }
-.subs li span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-
 /* ---------- FOOT ---------- */
 .foot { margin-top: 160px; background: var(--fg); color: var(--bg); padding-top: 24px; padding-bottom: 32px; }
 .foot a.go { display: block; font-size: clamp(120px, 22vw, 360px); margin: 24px 0 0 -0.04em; transition: letter-spacing .4s; }
@@ -237,35 +216,13 @@
 .toc3 .t small { font-weight: 400; color: var(--g3); font-size: 12px; margin-left: 8px; }
 .toc3 .tnum { font-size: 12px; }
 
-/* ---------- 首屏：一句话画像 + 抽一首 ---------- */
-.shuf-b { max-width: 420px; } .shuf-b,
-.shuf button { display: flex; align-items: center; gap: 10px; margin-top: 10px; padding: 12px 16px; width: 100%; justify-content: space-between; text-align: left;
-  background: var(--fg); color: var(--bg); border: 0; cursor: pointer; font-family: var(--cjk); letter-spacing: 0; text-transform: none; font-size: 13px; font-weight: 600; line-height: 1.35; }
-.shuf-b i, .shuf button i { font-style: normal; font-size: 18px; transition: transform .5s cubic-bezier(.2,.7,.2,1); }
-.shuf-b:hover i, .shuf button:hover i { transform: rotate(180deg); }
-.pick { border-bottom: 1px solid var(--line); }
-.pick.in { animation: pk-in .5s cubic-bezier(.2,.7,.2,1); }
-@keyframes pk-in { from { opacity: 0; transform: translateY(8px); } }
-.pk-in { display: grid; grid-template-columns: 120px minmax(0, 1fr) auto; gap: 24px; align-items: center; padding: 20px 0; }
-.pk-in .sl { position: relative; display: block; }
-.pk-in .sl .art { position: relative; z-index: 1; }
-.pk-in .sl .vd { position: absolute; inset: 3%; border-radius: 50%; transform: translateX(26%) rotate(60deg); transition: transform .8s cubic-bezier(.2,.7,.2,1); }
-.pk-in .sl .vd .lbl { position: absolute; inset: 33%; border-radius: 50%; background: center / cover; }
-.pk-t { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding-left: 28px; }
-.pk-t b { font-family: var(--cjk); font-size: clamp(22px, 2.4vw, 32px); line-height: 1.2; }
-.pk-t .by { font-family: var(--cjk); color: var(--g3); }
-.pk-go { display: flex; flex-direction: column; gap: 8px; align-items: flex-end; }
-.pk-go button { background: none; border: 1px solid var(--fg); color: inherit; padding: 9px 14px; cursor: pointer; font-family: inherit; }
-.pk-go button:hover { background: var(--fg); color: var(--bg); }
-
 /* ---------- 每一部分：先说结论 ---------- */
-.sec-h p.how { font-size: 12px; line-height: 1.6; }
-.lede { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--pad); margin: -8px 0 64px; }
+.lede { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--pad); margin: 0 0 88px; }
 .lede p { grid-column: 3 / 11; font-family: var(--cjk); font-size: clamp(22px, 2.4vw, 34px); font-weight: 700; line-height: 1.45; }
-.sub { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--pad); margin-top: 72px; }
-.sub > .cap { grid-column: 1 / 3; padding-top: 14px; }
-.sub > :not(.cap) { grid-column: 3 / 13; min-width: 0; }
-.sub-say { font-family: var(--cjk); font-size: 17px; font-weight: 600; padding: 12px 0 16px; border-top: 1px solid var(--line); }
+.sub { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--pad); margin-top: 120px; }
+.sub > .sh { grid-column: 1 / 13; }
+.sub > .sb { grid-column: 3 / 13; min-width: 0; }
+.sub-say { font-family: var(--cjk); font-size: 17px; font-weight: 600; color: var(--g3); margin-bottom: 24px; }
 .feat { margin-top: 8px; }
 .artists .nm small { display: block; font-size: 10px; margin-top: 4px; font-family: var(--sans); }
 .artists .bar-w, .artists .bar { display: block; }
@@ -276,7 +233,7 @@
 /* ---------- 筛选 ---------- */
 .filt { display: flex; flex-direction: column; gap: 10px; margin-top: 64px; padding-bottom: 18px; }
 .fg { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.fg > .fl { min-width: 170px; margin-right: 6px; }
+.fg > .fl { margin-right: 10px; }
 .filt > .cap { margin-right: 10px; }
 .chip { display: inline-flex; gap: 8px; align-items: baseline; padding: 8px 12px; border: 1px solid var(--g2); background: none; color: inherit; cursor: pointer; font-family: var(--cjk); letter-spacing: .02em; text-transform: none; font-size: 12px; font-weight: 600; transition: border-color .2s, background .2s; }
 .chip:hover { border-color: var(--fg); }
@@ -330,32 +287,23 @@
 @media (max-width: 1000px) { .top nav { display: none; } }
 @media (max-width: 720px) {
   .crate-tip { display: none; }
-  .sec-h .scope { grid-column: 1 / 13; margin-top: 14px; }
-  .sub-h { flex-direction: column; align-items: stretch; }
+  .sh .aside, .sh .aside.wide { grid-column: 1 / 13; justify-self: stretch; text-align: left; margin-top: 14px; }
+  .sh h3 { grid-column: 3 / 13; }
+  .sh .sn { grid-column: 1 / 3; }
   .tabs { width: 100%; } .tabs button { flex: 1; padding: 10px 6px; }
   .mart { overflow-x: auto; grid-template-columns: repeat(var(--n, 10), 78px) !important; scrollbar-width: none; }
-  .hero { height: auto; min-height: calc(100svh - 40px); }
-  .hero-art { position: relative; right: auto; top: auto; transform: none; width: 64vw; margin: 28px 0 0 auto; margin-right: calc(var(--pad) + 4vw); }
-  .hero-main { margin-bottom: 24px; margin-top: 8px; }
-  .hero-main h1 { font-size: 27vw; }
-  .hero-sub { flex-direction: column; gap: 4px; }
-  .credits { position: relative; bottom: auto; grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 18px; padding-bottom: 24px; }
   .tn-hint { display: none; }
   .tn-ticks { font-size: 9px; letter-spacing: 0; }
-  .bridge { grid-template-columns: 1fr auto; row-gap: 4px; margin-top: 88px; }
-  .bridge .cap { grid-column: 1 / 3; }
   .crate-stage { --s: min(58vw, calc((100vh - 400px) / 1.2)); }
-  .lede p { font-size: 20px; }
-  .pk-in { grid-template-columns: 88px minmax(0, 1fr); gap: 16px; }
-  .pk-t { padding-left: 14px; }
-  .pk-go { grid-column: 1 / 3; flex-direction: row; justify-content: flex-start; }
-  .sec { padding-top: 96px; }
-  .sec-h .n, .sec-h h2, .sec-h p, .note p { grid-column: 1 / 13; }
-  .sec-h p.how { margin-top: 12px; }
+  .lede p { font-size: 20px; grid-column: 1 / 13; }
+  .sec { padding-top: 120px; }
+  .note p { grid-column: 1 / 13; }
   .lede { margin-bottom: 40px; }
   .sub { margin-top: 56px; }
-  .sub > .cap, .sub > :not(.cap) { grid-column: 1 / 13; }
-  .sub > .cap { padding-bottom: 10px; }
+  .sub > .sb { grid-column: 1 / 13; }
+  .ch-no { grid-column: 1 / 13; flex-direction: row; margin-bottom: 8px; }
+  .ch-t { grid-column: 1 / 13; }
+  .ch-t h2 { font-size: 24vw; }
   .row { grid-template-columns: 32px 44px minmax(0, 1fr) 56px; }
   .row .a, .row .b, .row .d { display: none; }
   .artists li { grid-template-columns: 32px 44px minmax(0, 1fr) 60px; }
@@ -372,8 +320,6 @@
   .yr-l > .cap { grid-column: 1 / 3; }
   .yr-l dl, .yr-go { grid-column: 1 / 3; }
   .yr-r { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 28px; }
-  .pls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .subs { columns: 1; }
   .feat-lead .pt { grid-column: 3 / 11; margin-bottom: 32px; }
   .feat-lead .tx, .toc3 { grid-column: 1 / 13; }
   .toc3 { grid-template-columns: 1fr; row-gap: 36px; }
@@ -384,74 +330,67 @@
 
 <header class="top pad cap">
   <span class="live"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span id="t-left">JoniLin — Listening</span></span>
-  <nav id="nav"><a href="#songs"><span class="g">I</span> 歌</a><a href="#artists-sec"><span class="g">II</span> 人</a><a href="#years"><span class="g">III</span> 这些年</a><a href="#now"><span class="g">IV</span> 此刻</a></nav>
+  <nav id="nav"><a href="#songs"><span class="g">01</span> 歌</a><a href="#artists-sec"><span class="g">02</span> 人</a><a href="#years"><span class="g">03</span> 这些年</a><a href="#now"><span class="g">04</span> 此刻</a></nav>
   <a href="2026/">2026 Report →</a>
 </header>
 
 <main>
-  <section class="hero" id="hero">
-    <div class="hero-meta pad cap"><span id="m1">—</span><span id="m2" class="g">—</span></div>
-    <div class="hero-art" aria-hidden="true"><div class="ha-tilt">
-      <div class="ha-vinyl"><span class="spin vinyl-face"><span class="lbl" id="ha-lbl"></span></span><span class="sheen"></span></div>
-      <img class="ha-sleeve" id="ha-sleeve" alt="" crossorigin="anonymous">
-    </div></div>
-    <div class="hero-main pad">
-      <h1 class="xl tnum"><span id="h-num">—</span></h1>
-      <p class="hero-sub cap"><span>Plays · 累计听歌</span><span id="h-since"></span></p>
+  <section class="hero" id="hero" aria-label="首屏">
+    <div class="hx-pin">
+      <div class="hx-stage" aria-hidden="true"><div class="hx-space"></div></div>
+      <div class="hx-shade"></div>
+      <div class="hx-title pad">
+        <span class="cap hx-kick" id="h-kick"></span>
+        <h1 class="xl tnum"><span id="h-num">—</span></h1>
+        <p class="hx-sub cap"><span>Plays · 累计播放</span><span id="h-since"></span></p>
+      </div>
+      <div class="hx-focus pad" id="h-focus"></div>
+      <div class="hx-hint cap" id="h-hint"><span>Scroll</span><i></i></div>
     </div>
-    <dl class="credits pad" id="credits"></dl>
   </section>
 
-
-
   <section class="sec pad" id="songs">
-    <div class="sec-h reveal"><span class="n cap">Part I · 歌</span><h2 class="xl">Songs<small>你反复按下的歌</small></h2><dl class="scope"><div><dt>时间</dt><dd>所有时间；榜单可切到最近一周、2026 每月</dd></div><div><dt>来源</dt><dd>网易云听歌排行、听歌月报</dd></div><div><dt>算法</dt><dd>按播放次数从高到低</dd></div></dl></div>
+    <header class="ch-h reveal"><span class="ch-no cap"></span><div class="ch-t"><h2 class="xl">Songs</h2><p>你反复按下的歌</p></div></header>
     <div class="lede"><p id="s-lede"></p></div>
     <div class="crate" id="crate"><div class="crate-pin">
-      <div class="crate-h"><div class="hd"><span class="cap g">Crate · 唱片箱</span><b>播放次数最多的 20 首</b><span class="src">按网易云“听歌排行 · 所有时间”的累计播放次数，从第 1 名排到第 20 名</span></div><span class="cap g crate-tip">往下滚一张张翻 · 停下来黑胶会滑出来</span></div>
+      <div class="sh"><span class="sn cap g"></span><h3>播放最多的 20 首</h3><span class="aside cap g crate-tip">往下滚，一张张翻</span></div>
       <div class="crate-stage" tabindex="0" role="listbox" aria-label="唱片箱：播放最多的 20 首，左右方向键翻动，回车抽出黑胶"></div>
       <div class="crate-bar"><button class="cap" data-prev aria-label="上一张">←</button><div class="crate-track"><i></i></div><span class="cap tnum crate-n"></span><button class="cap" data-next aria-label="下一张">→</button></div>
       <div class="crate-info" aria-live="polite"></div>
     </div></div>
-    <div class="sub-h"><div class="hd"><span class="cap g">Tracklist · 完整榜单</span><b id="tl-title"></b><span class="src" id="tl-src"></span></div><div class="tabs" id="tl-tabs" role="tablist" aria-label="时间范围"></div></div>
+    <div class="tl"><div class="sh"><span class="sn cap g"></span><h3 id="tl-title"></h3><div class="aside wide"><div class="tabs" id="tl-tabs" role="tablist" aria-label="时间范围"></div></div></div>
     <div class="filt" id="filt" role="toolbar" aria-label="筛选"></div>
     <ol class="list cap-none" id="list"></ol>
-    <button class="btn cap" id="more">Show all 100</button>
+    <button class="btn cap" id="more">Show all 100</button></div>
     <details class="toc" id="toc"><summary class="cap"><span>Liner Notes · 全部唱片内页</span><span class="g" id="toc-n"></span></summary><div class="toc3" id="toc3"></div></details>
-    <a class="bridge" href="#artists-sec" data-next="artists-sec"></a>
   </section>
 
   <section class="sec pad" id="artists-sec">
-    <div class="sec-h reveal"><span class="n cap">Part II · 人</span><h2 class="xl">Artists<small>你反复回到的人</small></h2><dl class="scope"><div><dt>时间</dt><dd>所有时间；月度艺人为 2026 年</dd></div><div><dt>来源</dt><dd>播放次数前 100 首；2026 听歌月报</dd></div><div><dt>算法</dt><dd>每位艺人名下歌曲的播放次数相加</dd></div></dl></div>
+    <header class="ch-h reveal"><span class="ch-no cap"></span><div class="ch-t"><h2 class="xl">Artists</h2><p>你反复回到的人</p></div></header>
     <div class="lede"><p id="p-lede"></p></div>
     <div class="feat" id="feat"></div>
-    <div class="sub"><span class="cap">Top 10 · 前十位艺人<small class="g">所有时间</small></span><ol class="artists reveal" id="artists"></ol></div>
-    <div class="sub" id="mart-w"><span class="cap">Monthly · 2026 每个月最常听的艺人</span><div><p class="sub-say" id="mart-say"></p><ol class="mart reveal" id="mart"></ol></div></div>
-    <a class="bridge" href="#years" data-next="years"></a>
+    <div class="sub"><div class="sh"><span class="sn cap g"></span><h3>前十位艺人</h3></div><div class="sb"><ol class="artists reveal" id="artists"></ol></div></div>
+    <div class="sub" id="mart-w"><div class="sh"><span class="sn cap g"></span><h3>2026 每个月最常听的艺人</h3></div><div class="sb"><p class="sub-say" id="mart-say"></p><ol class="mart reveal" id="mart"></ol></div></div>
   </section>
 
   <section class="sec pad" id="years">
-    <div class="sec-h reveal"><span class="n cap">Part III · 这些年</span><h2 class="xl">Years<small>你一路收下的歌</small></h2><dl class="scope"><div><dt>时间</dt><dd>从注册到现在</dd></div><div><dt>来源</dt><dd>“我喜欢的音乐”</dd></div><div><dt>算法</dt><dd>按点红心的日期分年；年代按歌曲发行年份</dd></div></dl></div>
+    <header class="ch-h reveal"><span class="ch-no cap"></span><div class="ch-t"><h2 class="xl">Years</h2><p>你一路喜欢上的歌</p></div></header>
     <div class="lede"><p id="y-lede"></p></div>
-    <div class="tunnel" id="tunnel" aria-label="时间隧道：往下滚，穿过每一年点下的红心">
+    <div class="tunnel" id="tunnel" aria-label="时间隧道：往下滚，穿过每一年喜欢上的歌">
       <div class="tn-pin">
         <div class="tn-stage"><div class="tn-space"></div></div>
         <div class="tn-label" aria-live="polite"><span class="cap tn-k">Year · 这一年</span><b class="xl tnum tn-y"></b><span class="tn-s"></span></div>
         <div class="tn-foot pad"><div class="tn-ticks cap tnum"></div><div class="tn-bar"><i></i></div><span class="cap tn-hint">往下滚，穿过这些年 · 点封面看唱片内页</span></div>
       </div>
     </div>
-    <div class="yrs-h cap g"><span>细看：点一年，看那一年你收下了什么</span><span>↓</span></div>
-    <div class="years reveal" id="yrs" role="tablist" aria-label="年份"></div>
+    <div class="sub yrs-w"><div class="sh"><span class="sn cap g"></span><h3>每一年喜欢上了什么</h3><span class="aside cap g">点一年展开</span></div>
+      <div class="sb"><div class="years reveal" id="yrs" role="tablist" aria-label="年份"></div></div></div>
     <div class="yr" id="yr" role="tabpanel"></div>
-    <div class="sub" id="dec-w"><span class="cap">Decades · 这些歌来自哪个年代</span><div><p class="sub-say" id="dec-note"></p><div class="dec reveal" id="dec"></div></div></div>
-    <div class="sub" id="shuf-w"><span class="cap">Shuffle · 抽一首</span><div><button id="shuf" class="shuf-b cap"></button><div class="pick" id="pick" hidden></div></div></div>
-    <div class="sub" id="pls-w"><span class="cap">Playlists · 其他歌单</span><div><div class="pls" id="pls"></div>
-      <details class="subs-d" id="subs-d"><summary class="cap">收藏的歌单 <span class="g" id="subs-n"></span></summary><ul class="subs" id="subs"></ul></details></div></div>
-    <a class="bridge" href="#now" data-next="now"></a>
+    <div class="sub" id="dec-w"><div class="sh"><span class="sn cap g"></span><h3>这些歌来自哪个年代</h3></div><div class="sb"><p class="sub-say" id="dec-note"></p><div class="dec reveal" id="dec"></div></div></div>
   </section>
 
   <section class="sec pad now" id="now">
-    <div class="sec-h reveal"><span class="n cap">Part IV · 此刻</span><h2 class="xl">Now<small>这一周你在听什么</small></h2><dl class="scope"><div><dt>时间</dt><dd>最近 7 天</dd></div><div><dt>来源</dt><dd>网易云听歌排行“最近一周”</dd></div><div><dt>算法</dt><dd>按播放次数从高到低</dd></div></dl></div>
+    <header class="ch-h reveal"><span class="ch-no cap"></span><div class="ch-t"><h2 class="xl">Now</h2><p>这一周在听什么</p></div></header>
     <div class="lede"><p id="week-note"></p></div>
     <ol class="list cap-none week5" id="week"></ol>
     <button class="btn cap" id="week-all">看最近一周的完整榜单 ↑</button>
@@ -510,43 +449,23 @@ const dpk = decs.length ? decs.reduce((a, b) => b[1] > a[1] ? b : a)[0] : null;
 const annualOf = y => mine.filter(p => /年度歌单/.test(p.n) && (+(p.n.match(/(\d{4})\s*年度歌单/) || [])[1] || yearOf(p.ct)) === y);
 const shortName = p => p.n.replace(new RegExp(`^@?(${P.nick.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}|JoniLin|Ttttriangel|Ttttriangle)的?`), '') || p.n;
 
-/* ---------- 首屏：大数字 + 一句话画像 + 随机抽一首 ---------- */
+/* ---------- 首屏：封面墙从深处飞来，滚动时推进到第一名 ---------- */
 $('#t-left').textContent = `${NICK_T} — Listening since ${yearOf(P.created)}`;
-$('#m1').textContent = `${NICK_T} · Lv.${P.level} · UID ${P.uid}`;
-$('#m2').textContent = `Updated ${day(D.fetchedAt)}`;
 {
   const str = fmt(P.listenSongs), el = $('#h-num');
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) el.textContent = str;
   else { el.innerHTML = [...str].map((ch, i) => /\d/.test(ch) ? `<span class="od"><span style="--d:${ch};--i:${i}">${[...'0123456789'].map(x => `<i>${x}</i>`).join('')}</span></span>` : `<span class="od-s">${ch}</span>`).join('');
-    el.setAttribute('aria-label', str); setTimeout(() => el.classList.add('go'), 450); }
-}
-// 封底式署名：四行事实代替一长句
-{
-  const no1 = D.allTime[0], C = [];
-  if (no1) C.push(['Most played · 循环最多', `《${no1.n}》`, `${no1.a.join(' / ')} · ${fmt(no1.pc)} 次`]);
-  if (arts.length) C.push(['Returned to · 最常回到', arts[0][0], `Top 100 里有 ${arts[0][1].n} 首`]);
-  if (peakY && cnt(peakY)) C.push(['Peak year · 红心最多', `${peakY}`, `点下 ${cnt(peakY)} 颗红心`]);
+    el.setAttribute('aria-label', str); }
   const h = window.LISTEN && LISTEN.total ? Math.round(LISTEN.total / 3600) : 0;
-  C.push(h ? ['Listened · 一共听了', `${fmt(h)} 小时`, `${fmt(P.createDays)} 天里`] : ['Liked · 红心', `${fmt(D.liked.length)} 首`, `${fmt(P.createDays)} 天里`]);
-  $('#credits').innerHTML = C.map(([k, v, sub], i) => `<div style="--i:${i}"><dt class="cap g">${k}</dt><dd><b>${v}</b><span>${sub}</span></dd></div>`).join('');
-  $('#h-since').textContent = `Since ${day(P.created)}`;
-  // 右边的唱片：第一名的封套，黑胶从里面滑出来转
-  const cov = (no1 || D.liked[0] || D.week[0] || {}).pic;
-  if (cov) { $('#ha-sleeve').src = img(cov, 900); $('#ha-lbl').style.backgroundImage = `url('${img(cov, 240)}')`;
-    mountHero({ el: $('#hero'), art: $('.hero-art'), tilt: $('.ha-tilt'), vinyl: $('.ha-vinyl'), spin: $('.ha-vinyl .spin'), sleeve: $('#ha-sleeve'), main: $('.hero-main') }); }
-  else $('.hero-art').remove();
+  $('#h-kick').textContent = `${NICK_T} · ${fmt(P.createDays)} days of listening`;
+  $('#h-since').textContent = [h ? `${fmt(h)} hours` : '', `Since ${yearOf(P.created)}`].filter(Boolean).join(' · ');
+  // 封面：按播放排名在前的离中心越近；正中间是第一名
+  const seen = new Set(), pics = [];
+  [...D.allTime, ...D.week, ...D.liked].forEach(s => { if (s.pic && !seen.has(s.pic)) { seen.add(s.pic); pics.push(s.pic); } });
+  const no1 = D.allTime[0] || D.liked[0];
+  if (no1) $('#h-focus').innerHTML = `<span class="cap">No. 01 · 循环最多的一首</span><b>${no1.n}</b><span>${no1.a.join(' / ')}${no1.pc ? ` · 放了 ${fmt(no1.pc)} 遍` : ''}</span>`;
+  mountHero({ el: $('#hero'), pics, small: u => img(u, 200), mid: u => img(u, 400), big: u => img(u, 1400), onStart: () => { $('#hero').classList.add('go'); setTimeout(() => el.classList.add('go'), 700); } });
 }
-const pick = () => {
-  const s = D.liked[Math.floor(Math.random() * D.liked.length)], r = rankOf[s.id];
-  const facts = [s.y ? `${s.y} 年发行` : '', r !== undefined ? `Top 100 第 ${r + 1} 名，放了 ${fmt(D.allTime[r].pc)} 遍` : '', mmss(s.dt)].filter(Boolean).join(' · ');
-  const el = $('#pick'); el.hidden = false;
-  el.innerHTML = `<div class="pk-in"><span class="sl"><span class="vd vinyl-face"><span class="lbl" style="background-image:url('${img(s.pic, 120)}')"></span></span>${art(s.pic, 300)}</span>
-    <div class="pk-t"><span class="cap g">Picked · ${day(s.at)} 点下的红心</span><b>${s.n}</b><span class="by">${s.a.join(' / ')} — ${s.al}</span><span class="cap g">${facts}</span></div>
-    <div class="pk-go">${note('song', s.id) ? `<button class="cap" ${note('song', s.id)}>唱片内页 →</button>` : ''}<button class="cap" data-again>再抽一首 ⟳</button></div></div>`;
-  el.classList.remove('in'); void el.offsetWidth; el.classList.add('in');
-  window.mjCount && mjCount('event/shuffle', '随机抽一首');
-};
-if (D.liked.length) { $('#shuf').innerHTML = `从 ${fmt(D.liked.length)} 颗红心里随机抽一首 <i aria-hidden="true">⟳</i>`; $('#shuf').onclick = pick; $('#pick').addEventListener('click', e => { if (e.target.closest('[data-again]')) pick(); }); } else $('#shuf-w').remove();
 
 /* ---------- Part I 画像：艺人 + 年代 ---------- */
 sect('artists-sec', () => {
@@ -598,12 +517,9 @@ sect('songs', () => {
   const LSN = window.LISTEN, MZ = i => `${i + 1} 月`;
   const monthly = LSN && LSN.months ? LSN.months.map((m, i) => m.topSong ? { ...m.topSong, a: m.topSong.a || [], mo: i } : null).filter(Boolean) : [];
   const SETS = [
-    { k: 'all', tab: '所有时间', list: D.allTime, title: n => `播放次数前 ${n} 首`,
-      src: '网易云“听歌排行 · 所有时间”只公开播放次数最多的前 100 首，所以这里最多 100 首。顺序和右边的数字都是累计播放次数。' },
-    { k: 'week', tab: '最近一周', list: D.week, title: n => `最近一周播放次数前 ${n} 首`,
-      src: '网易云“听歌排行 · 最近一周”，同样最多 100 首。右边的数字是这 7 天里的播放次数。' },
-    { k: 'month', tab: '2026 每月', list: monthly, title: () => '2026 年每个月循环最多的歌',
-      src: '来自网易云每个月的听歌月报：每个月只取播放次数第一的那首，右边的数字是它在那个月里的播放次数。' }
+    { k: 'all', tab: '所有时间', list: D.allTime, title: n => `完整榜单 · 前 ${n} 首` },
+    { k: 'week', tab: '最近一周', list: D.week, title: n => `最近一周 · 前 ${n} 首` },
+    { k: 'month', tab: '2026 每月', list: monthly, title: () => '2026 每个月循环最多的歌' }
   ].filter(x => x.list.length);
   let set = SETS[0], fa = null, shown = 10;
   const row = (s, i, mx) => `<li class="row" ${note('song', s.id)} ${L && s.id ? 'title="点开唱片内页"' : ''}>
@@ -615,7 +531,7 @@ sect('songs', () => {
     const rows = set.list.map((s, i) => [s, i]).filter(([s]) => !fa || (s.a || []).includes(fa));
     const list = fa || set.k === 'month' ? rows : rows.slice(0, shown);
     $('#list').innerHTML = list.map(([s, i]) => row(s, i, mx)).join('');
-    $('#tl-title').textContent = set.title(set.list.length); $('#tl-src').textContent = set.src;
+    $('#tl-title').textContent = set.title(set.list.length);
     const long = !fa && set.k !== 'month' && set.list.length > 10;
     $('#more').hidden = !long;
     $('#more').textContent = shown >= set.list.length ? '收起 · Collapse' : `展开全部 ${set.list.length} 首 · Show all`;
@@ -623,7 +539,7 @@ sect('songs', () => {
     if (set.k === 'month') { $('#filt').innerHTML = ''; return; }
     const A = {}; set.list.forEach(s => (s.a || []).forEach(a => A[a] = (A[a] || 0) + 1));
     const xs = Object.entries(A).filter(([, n]) => n >= 2).sort((a, b) => b[1] - a[1]).slice(0, 8);   // 最多列 8 位，按在榜上的首数
-    $('#filt').innerHTML = xs.length ? `<div class="fg"><span class="fl cap g">按艺人 · 这个榜上 2 首及以上（最多 8 位）</span>
+    $('#filt').innerHTML = xs.length ? `<div class="fg"><span class="fl cap g">按艺人</span>
       <button class="chip cap ${fa ? '' : 'on'}" data-a="" aria-pressed="${!fa}">全部<span class="g tnum">${set.list.length}</span></button>
       ${xs.map(([a, n]) => `<button class="chip cap ${fa === a ? 'on' : ''}" data-a="${a}" aria-pressed="${fa === a}">${a}<span class="g tnum">${n}</span></button>`).join('')}</div>` : '';
   };
@@ -650,14 +566,14 @@ sect('songs', () => {
   } catch (e) { $('#toc').remove(); }
 });
 
-/* ---------- Part III 这些年：点一年展开那一年的红心 ---------- */
+/* ---------- Part III 这些年：点一年展开那一年喜欢的歌 ---------- */
 sect('years', () => {
   if (!D.liked.length) throw new Error('no likes');
   const ymax = Math.max(...YRS.map(cnt)), quiet = YRS.filter(y => cnt(y) <= 5);
-  $('#y-lede').textContent = `${peakY} 年是点红心最多的一年，${cnt(peakY)} 首，占全部 ${D.liked.length} 首的 ${pct(cnt(peakY), D.liked.length)}%。` +
+  $('#y-lede').textContent = `${peakY} 年是喜欢上最多歌的一年，${cnt(peakY)} 首，占全部 ${D.liked.length} 首的 ${pct(cnt(peakY), D.liked.length)}%。` +
     (quiet.length > 1 ? `${quiet[0]}–${quiet[quiet.length - 1]} 年几乎是空白，加起来只有 ${quiet.reduce((s, y) => s + cnt(y), 0)} 首。` : '');
   $('#yrs').style.gridTemplateColumns = `repeat(${YRS.length}, minmax(0, 1fr))`;
-  $('#yrs').innerHTML = YRS.map(y => `<button class="c ${y === peakY ? 'pk' : ''} ${y === NOW_Y ? 'now' : ''}" role="tab" data-y="${y}" aria-label="${y} 年，${cnt(y)} 颗红心">
+  $('#yrs').innerHTML = YRS.map(y => `<button class="c ${y === peakY ? 'pk' : ''} ${y === NOW_Y ? 'now' : ''}" role="tab" data-y="${y}" aria-label="${y} 年，喜欢了 ${cnt(y)} 首">
     <b class="tnum">${cnt(y)}</b><i style="height:${Math.max(2, cnt(y) / ymax * (matchMedia('(max-width: 720px)').matches ? 170 : 240))}px"></i><span class="cap tnum">${y}</span></button>`).join('');
   const select = (y, full) => {
     $('#yrs').querySelectorAll('.c').forEach(c => { const on = +c.dataset.y === y; c.classList.toggle('sel', on); c.setAttribute('aria-selected', on); });
@@ -666,12 +582,12 @@ sect('years', () => {
     const [ta, tn] = Object.entries(by).sort((a, b) => b[1] - a[1])[0] || [];
     const hot = S.filter(s => rankOf[s.id] !== undefined).sort((a, b) => rankOf[a.id] - rankOf[b.id]);
     const facts = [
-      S.length ? ['第一颗', `${day(S[0].at).slice(5)}《${S[0].n}》`] : null,
+      S.length ? ['第一首', `${day(S[0].at).slice(5)}《${S[0].n}》`] : null,
       ta && tn > 1 ? ['收得最多', `${ta} · ${tn} 首`] : null,
       hot.length ? ['进了 Top 100', `${hot.length} 首，排得最高的是《${hot[0].n}》（第 ${rankOf[hot[0].id] + 1} 名）`] : null,
     ].filter(Boolean);
     const N = full ? Infinity : matchMedia('(max-width: 720px)').matches ? 11 : 27;   // 加上“+N”正好排满整行
-    $('#yr').innerHTML = `<div class="yr-l"><span class="cap g">Year</span><b class="xl tnum">${y}</b><p>${S.length ? `${S.length} 颗红心` : '这一年没有点红心'}${y === NOW_Y ? '<small class="g">，还没过完</small>' : ''}</p>
+    $('#yr').innerHTML = `<div class="yr-l"><span class="cap g">Year</span><b class="xl tnum">${y}</b><p>${S.length ? `喜欢了 ${S.length} 首` : '这一年没有标喜欢'}${y === NOW_Y ? '<small class="g">，还没过完</small>' : ''}</p>
         <dl>${facts.map(([k, v]) => `<div><dt class="cap g">${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
         <div class="yr-go">${al.map(p => `<a class="cap" href="https://music.163.com/#/playlist?id=${p.id}" target="_blank" rel="noopener">${shortName(p)} · ${p.c} 首 ↗</a>`).join('')}
         ${y === NOW_Y ? `<a class="cap" href="2026/${window.MJ_LOCAL ? '?me' : ''}">${y} 年度报告 →</a>` : ''}</div></div>
@@ -685,10 +601,10 @@ sect('years', () => {
     const n = bs[Math.max(0, Math.min(bs.length - 1, i + (e.key === 'ArrowRight' ? 1 : -1)))]; if (n) { n.focus(); n.click(); } };
   select(peakY);
 
-  // 时间隧道：每一年的红心封面，按点红心的先后排
+  // 时间隧道：每一年喜欢上的歌，按标喜欢的先后排
   mountTunnel({ el: $('#tunnel'),
     years: YRS.map(y => { const S = (likedBy[y] || []).slice().sort((a, b) => a.at - b.at);
-      return { y, songs: S, say: S.length ? `${S.length} 颗红心 · 第一颗是《${S[0].n}》` : '这一年没有点红心' }; }),
+      return { y, songs: S, say: S.length ? `喜欢了 ${S.length} 首 · 第一首是《${S[0].n}》` : '这一年没有标喜欢' }; }),
     card: s => `<a class="tn-c" href="#years" ${note('song', s.id)} title="${s.n} — ${s.a.join(' / ')}"><img src="${img(s.pic, 200)}" alt="" decoding="async" draggable="false"></a>` });
 
   try {
@@ -700,16 +616,8 @@ sect('years', () => {
     $('#dec').innerHTML = dshow.map(([k, v, merged]) => { const p = v / dsum, lab = merged ? k : k + 's';
       return `<div class="${k === dpk ? 'pk' : ''}" style="flex:${Math.max(v, dsum * .06)}" title="${lab} · ${v} 首"><span class="cap">${lab}</span><b class="tnum">${p < .01 ? '<1' : Math.round(p * 100)}%</b></div>`; }).join('');
     const ys = D.liked.filter(s => s.y > 1900), avg = Math.round(ys.reduce((s, x) => s + x.y, 0) / ys.length);
-    $('#dec-note').textContent = `${Math.round(dc[dpk] / dsum * 100)}% 的红心来自 ${dpk} 年代，平均发行年份是 ${avg} 年。`;
+    $('#dec-note').textContent = `${Math.round(dc[dpk] / dsum * 100)}% 的喜欢来自 ${dpk} 年代，平均发行年份是 ${avg} 年。`;
   } catch (e) { $('#dec-w').remove(); }
-  // 年度歌单已经挂在各自的年份上，这里只放其余的
-  try {
-    const rest = mine.filter(p => !/年度歌单/.test(p.n)), subs = D.playlists.filter(p => !p.mine);
-    if (!rest.length && !subs.length) throw 0;
-    $('#pls').innerHTML = rest.map(p => `<a href="https://music.163.com/#/playlist?id=${p.id}" target="_blank" rel="noopener">
-      <span class="sl"><span class="vd vinyl-face"><span class="lbl" style="background-image:url('${img(p.pic, 120)}')"></span></span>${art(p.pic, 400)}</span><p class="t">${shortName(p)}</p><p class="cap g" style="margin-top:4px">${p.c} songs · ${yearOf(p.ct)}</p></a>`).join('');
-    if (subs.length) { $('#subs-n').textContent = subs.length; $('#subs').innerHTML = subs.map(p => `<li><span>${p.n}</span><span class="g tnum">${p.c}</span></li>`).join(''); } else $('#subs-d').remove();
-  } catch (e) { $('#pls-w').remove(); }
 });
 
 /* ---------- 此刻：最近七天 ---------- */
@@ -726,21 +634,6 @@ sect('now', () => {
 
 $('#f1').textContent = `Data · ${day(D.fetchedAt)}`;
 
-// 每部分结尾的“下一部分”：说清楚接下来看什么，点一下滚过去
-{
-  const NEXT = {
-    'artists-sec': ['II · 人', '你反复回到的人', arts.length ? `这 ${D.allTime.length} 首歌来自 ${arts.length} 位艺人` : ''],
-    years: ['III · 这些年', '你一路收下的歌', D.liked.length ? `${YRS.length} 年里，你点下了 ${fmt(D.liked.length)} 颗红心` : ''],
-    now: ['IV · 此刻', '这一周你在听什么', '最后，是最近这七天'] };
-  document.querySelectorAll('.bridge').forEach(b => { const id = b.dataset.next, t = document.getElementById(id), n = NEXT[id];
-    // 下一部分没有数据被隐藏时，接到再往后的那一部分
-    let to = t; while (to && to.style.display === 'none') { to = to.nextElementSibling; }
-    if (!to || !n || to.id !== id) { const k = to && NEXT[to.id]; if (!k) { b.remove(); return; } b.dataset.next = to.id; b.href = '#' + to.id; return fill(b, k); }
-    fill(b, n); });
-  function fill(b, [no, zh, fact]) { b.innerHTML = `<span class="cap g">Next · ${no}</span><b>${fact || zh}</b><i aria-hidden="true">↓</i>`; }
-  document.addEventListener('click', e => { const b = e.target.closest('.bridge'); if (!b) return; e.preventDefault();
-    const t = document.getElementById(b.dataset.next); if (t) (window.mjScrollTo || (y => scrollTo({ top: y, behavior: 'smooth' })))(t.getBoundingClientRect().top + scrollY - 40); });
-}
 
 // 导航：滚到哪一部分，就点亮哪一项
 const spy = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return;

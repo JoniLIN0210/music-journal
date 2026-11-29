@@ -8,15 +8,15 @@
 <meta name="referrer" content="no-referrer">
 <link rel="stylesheet" href="../assets/base.css">
 <style>
-/* 年度报告：黑底。每一章的底色从那一章主角的专辑封面里取。 */
+/* 年度报告 v2：一章只讲一件事。黑底，章节底色从那一章主角的封面里取；动效都跟着滚动走。 */
 body { background: #000; color: #fff; }
-:root { --g3: #8A8A8A; --hair: rgba(255,255,255,.16); --line: #fff; }
+:root { --g3: #8A8A8A; --hair: rgba(255,255,255,.16); --line: #fff; --ez: cubic-bezier(.16,.84,.2,1); }
 ::selection { background: #fff; color: #000; }
+.soft { color: color-mix(in srgb, currentColor 55%, transparent); }
 
 .top { position: fixed; inset: 0 0 auto 0; z-index: 30; height: 40px; display: flex; align-items: center; justify-content: space-between; mix-blend-mode: difference; color: #fff; }
 .prog { position: fixed; left: 0; top: 0; height: 2px; background: #fff; z-index: 31; width: 0; mix-blend-mode: difference; }
-.toc { position: fixed; right: 8px; top: 50%; align-items: flex-end; transform: translateY(-50%); z-index: 29; display: flex; flex-direction: column; gap: 6px; mix-blend-mode: difference; }
-.toc { gap: 0; }
+.toc { position: fixed; right: 8px; top: 50%; align-items: flex-end; transform: translateY(-50%); z-index: 29; display: flex; flex-direction: column; mix-blend-mode: difference; }
 .toc a { position: relative; display: flex; align-items: center; justify-content: flex-end; height: 14px; padding-left: 12px; opacity: .35; transition: opacity .2s; }
 .toc a::after { content: ''; display: block; width: 8px; height: 2px; background: #fff; transition: width .2s; }
 .toc a span { font: 600 10px/1 var(--cjk); letter-spacing: .04em; white-space: nowrap; margin-right: 10px; opacity: 0; transform: translateX(6px); transition: opacity .2s, transform .2s; pointer-events: none; }
@@ -24,146 +24,145 @@ body { background: #000; color: #fff; }
 .toc:hover a { opacity: .7; } .toc:hover a:hover { opacity: 1; }
 .toc:hover a span { opacity: 1; transform: none; }
 
-/* 封底式目录 */
-.contents { padding-top: 96px; padding-bottom: 120px; background: #000; color: #fff; }
-.ct-h { display: flex; justify-content: space-between; border-top: 1px solid #fff; padding-top: 12px; }
-.ct-cols { display: grid; grid-template-columns: 1fr 1fr; gap: var(--pad); margin-top: 48px; }
-.ct-side { padding-bottom: 12px; border-bottom: 1px solid #fff; }
-.ct-cols button { width: 100%; display: grid; grid-template-columns: 40px auto minmax(24px, 1fr) auto; align-items: end; gap: 12px; padding: 18px 0 14px; border: 0; border-bottom: 1px solid var(--hair);
-  background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; transition: padding .3s cubic-bezier(.2,.7,.2,1), background .2s; }
-.ct-cols button:hover { padding-left: 10px; padding-right: 10px; background: rgba(255,255,255,.06); }
-.ct-cols .no { align-self: start; padding-top: 4px; opacity: .55; }
-.ct-cols .nm b { display: block; font-size: 20px; font-weight: 700; letter-spacing: .01em; text-transform: uppercase; font-stretch: 85%; }
-.ct-cols .nm small { display: block; font-family: var(--cjk); font-size: 13px; opacity: .6; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 22em; }
-.ct-cols .lead { height: 1px; border-bottom: 1px dotted rgba(255,255,255,.35); margin-bottom: 10px; }
-.ct-cols .v { display: flex; align-items: baseline; gap: 6px; }
-.ct-cols .v b { font-size: clamp(40px, 4.4vw, 64px); }
-.ct-cols .v small { font-family: var(--cjk); font-size: 13px; opacity: .6; }
-.ct-foot { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-top: 40px; }
-.ct-foot > .cap { opacity: .5; }
-.card-btn { background: #fff; color: #000; border: 0; padding: 14px 20px; cursor: pointer; font-family: var(--sans); }
-.card-btn:hover { background: #ddd; }
-.end-card { margin-top: 40px; }
+/* ---------- 封面：今年的封面从深处飞来拼成一面墙；往下滚，镜头冲进墙里 ---------- */
+.cover { position: relative; height: 100vh; }
+.cv-pin { position: sticky; top: 0; height: 100vh; min-height: 560px; overflow: hidden; background: #000; }
+.cv-stage { position: absolute; inset: 0; perspective: 820px; perspective-origin: 50% 50%; }
+.cv-space { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-style: preserve-3d; will-change: transform; }
+.cv-space img { position: absolute; left: 0; top: 0; max-width: none; object-fit: cover; background: #141414; opacity: 0; will-change: transform, opacity; backface-visibility: hidden; user-select: none; }
+.cv-shade { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 58% 46% at 50% 52%, rgba(0,0,0,.78), rgba(0,0,0,.42) 72%, rgba(0,0,0,.66)); will-change: opacity; }
+.cv-yw { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; will-change: transform, opacity; }
+.cv-y { font-size: clamp(180px, 33vw, 560px); white-space: nowrap; }
+.cv-y span { display: inline-block; opacity: 0; transform: translateY(.3em) scale(.92); filter: blur(14px); animation: cv-d 1.5s var(--ez) forwards; animation-delay: calc(.9s + var(--i) * .1s); }
+@keyframes cv-d { to { opacity: 1; transform: none; filter: none; } }
+.cv-kick, .cv-foot { position: absolute; left: var(--pad); right: var(--pad); display: flex; justify-content: space-between; gap: 16px; animation: cv-f 1s ease 1.6s backwards; }
+.cv-kick { top: 64px; border-top: 1px solid #fff; padding-top: 12px; }
+.cv-foot { bottom: 30px; justify-content: flex-end; gap: 48px; align-items: flex-end; }
+.cv-end { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; text-align: center; opacity: 0; pointer-events: none; padding: 0 var(--pad); }
+.cv-end p { font: 800 clamp(30px, 4.6vw, 72px)/1.15 var(--cjk); }
+.cv-foot .hint { display: flex; align-items: center; gap: 10px; }
+.cv-foot .hint i { display: block; width: 1px; height: 36px; background: #fff; transform-origin: top; animation: cv-h 1.8s ease-in-out infinite; }
+@keyframes cv-f { from { opacity: 0; } }
+@keyframes cv-h { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); transform-origin: top; } 51% { transform-origin: bottom; } 100% { transform: scaleY(0); transform-origin: bottom; } }
 
-/* 年度卡片预览 */
-.cardv { position: fixed; inset: 0; z-index: 70; background: rgba(0,0,0,.86); display: flex; align-items: center; justify-content: center; gap: 32px; padding: 32px; opacity: 0; transition: opacity .3s; }
-.cardv.on { opacity: 1; }
-.cardv img { max-height: calc(100vh - 64px); max-width: min(540px, 100%); box-shadow: 0 30px 80px rgba(0,0,0,.6); }
-.cardv .side { display: flex; flex-direction: column; gap: 10px; max-width: 220px; color: #fff; }
-.cardv .side p { font-family: var(--cjk); font-size: 13px; opacity: .6; line-height: 1.6; }
-.cardv .side a, .cardv .side button { text-align: center; padding: 12px 16px; border: 1px solid #fff; background: none; color: #fff; cursor: pointer; font: 600 11px/1.2 var(--sans); letter-spacing: .08em; text-transform: uppercase; }
-.cardv .side a { background: #fff; color: #000; }
-
-.ch { position: relative; min-height: 100vh; padding: 96px var(--pad) 88px; }
-.ch-h { display: flex; justify-content: space-between; border-top: 1px solid currentColor; padding-top: 12px; margin-bottom: 48px; }
-.say { font-family: var(--cjk); font-size: clamp(22px, 2.6vw, 36px); font-weight: 600; line-height: 1.4; max-width: 24em; }
+/* ---------- 章节：一屏一件事 ---------- */
+.ch { position: relative; min-height: 100vh; padding: 88px var(--pad) 96px; display: flex; flex-direction: column; }
+.ch-h { display: flex; justify-content: space-between; border-top: 1px solid currentColor; padding-top: 12px; }
+.ch-b { margin: auto 0; padding-top: 56px; width: 100%; }
+.say { font-family: var(--cjk); font-size: clamp(24px, 2.7vw, 40px); font-weight: 700; line-height: 1.42; max-width: 22em; }
 .say .dim { opacity: .5; }
-
-.small { font-family: var(--cjk); font-size: 13px; opacity: .6; max-width: 40em; }
-.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid currentColor; margin-top: 48px; }
-.kpis div { padding: 14px 16px 0 0; }
-.kpis b { display: block; font-size: clamp(44px, 5.4vw, 84px); margin-top: 10px; }
-.kpis small { display: block; font-family: var(--cjk); font-size: 12px; opacity: .55; margin-top: 6px; text-transform: none; letter-spacing: 0; font-weight: 400; }
-
-/* 封面 */
-.cover { position: relative; height: 100vh; min-height: 640px; overflow: hidden; }
-.mosaic { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(var(--cols, 12), minmax(0, 1fr)); align-content: start; }
-.mosaic img { opacity: 0; transition: opacity .6s ease; }
-.mosaic img.on { opacity: .5; }
-.cover .shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.25) 0%, rgba(0,0,0,.1) 35%, #000 90%); }
-.cover .ttl { position: absolute; left: var(--pad); right: var(--pad); bottom: 92px; }   /* 给左下角的背景音乐按钮留位置 */
-.cover .kick { display: flex; justify-content: space-between; gap: 16px; }
-.cover h1 { font-size: clamp(180px, 34vw, 560px); margin-left: -.04em; }
-.cover .row { display: flex; justify-content: space-between; align-items: end; border-top: 1px solid #fff; padding-top: 12px; margin-top: 8px; gap: 24px; }
-.wave { display: flex; align-items: flex-end; gap: 1px; height: 56px; flex: 1; max-width: 640px; min-width: 160px; }
-.wave i { flex: 1; background: #fff; opacity: .8; min-height: 1px; }
-.wave i.fut { opacity: .12; }
-
-/* 01 时长 */
-.giant { font-size: clamp(150px, 38vw, 640px); margin-left: -.05em; }
-.giant { display: flex; align-items: flex-start; gap: .1em; }
-.giant .unit { font-size: .13em; font-stretch: 100%; letter-spacing: 0; line-height: 1.1; padding-top: .55em; }
+.say .cl { opacity: 0; transform: translateY(.55em); transition: opacity .7s ease, transform 1s var(--ez); transition-delay: calc(var(--k, 0) * 70ms); }
+.say.in .cl { opacity: 1; transform: none; }
+.giant { font-size: clamp(150px, 30vw, 520px); margin-left: -.05em; display: flex; align-items: flex-start; gap: .08em; }
+.giant .unit { font-size: .12em; font-stretch: 100%; letter-spacing: 0; line-height: 1.1; padding-top: .5em; }
 .giant .unit .zh { display: block; font-weight: 700; margin-top: .3em; }
-.yrs { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 6px; align-items: end; height: 200px; margin-top: 64px; border-bottom: 1px solid #fff; }
-.yrs div { display: flex; flex-direction: column; justify-content: flex-end; height: 100%; }
-.yrs i { display: block; background: rgba(255,255,255,.28); }
-.yrs .cur i { background: #fff; }
-.yrs .pk i { background: rgba(255,255,255,.55); }
-.yrs b { font-size: 22px; font-weight: 700; font-stretch: 75%; margin-bottom: 6px; }
-.yrs-x { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+.giant + .say { margin-top: 28px; }
+[data-par] { will-change: transform; }
 
-/* 02 年历 */
-.cal { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, minmax(0, 1fr)); gap: 3px; margin-top: 12px; }
-.cal i { aspect-ratio: 1; background: rgba(255,255,255,var(--o, 1)); border-radius: 1px; position: relative; cursor: crosshair; }
-.cal i.cur { outline: 2px solid #fff; outline-offset: 1px; z-index: 1; }
-.cal-read { margin-top: 40px; min-height: 18px; opacity: .8; }
-.cal-read b { font-weight: 700; }
-.cal i.z { background: transparent; box-shadow: inset 0 0 0 1px rgba(255,255,255,.35); }
-.cal i.fut { background: rgba(255,255,255,.06); }
+/* A1 时长：一年 365 天的波形，跟着滚动从左往右画出来 */
+.tw { position: relative; margin-top: 72px; }
+.wave { display: flex; align-items: flex-end; gap: 1px; height: clamp(110px, 22vh, 230px); clip-path: inset(-2px 100% 0 0); }
+.wave i { flex: 1; background: currentColor; min-height: 1px; opacity: .9; }
+.wave i.fut { opacity: .12; }
+.tw-ph { position: absolute; top: -28px; bottom: 0; left: 0; width: 1px; background: currentColor; pointer-events: none; }
+.tw-ph span { position: absolute; left: 8px; top: 0; white-space: nowrap; }
+.tw-x { display: grid; border-top: 1px solid currentColor; padding-top: 8px; }
+
+/* A2 年历：格子沿对角线一波一波亮起来 */
+.cal { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, minmax(0, 1fr)); gap: 3px; margin-top: 56px; }
+.cal i { aspect-ratio: 1; background: color-mix(in srgb, currentColor calc(var(--o, 1) * 100%), transparent); border-radius: 1px; position: relative; cursor: crosshair;
+  transform: scale(0); opacity: 0; transition: transform .6s var(--ez) var(--dl, 0s), opacity .4s ease var(--dl, 0s); }
+.cal.in i { transform: none; opacity: 1; }
+.cal i.cur { outline: 2px solid currentColor; outline-offset: 1px; z-index: 1; }
+.cal i.z { background: transparent; box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 35%, transparent); }
+.cal i.fut { background: color-mix(in srgb, currentColor 6%, transparent); cursor: default; }
 .cal i.lead { background: transparent; }
-.cal i.mk::after { content: ''; position: absolute; inset: -3px; border: 1px solid #fff; }
+.cal i.mk::after { content: ''; position: absolute; inset: -3px; border: 1px solid currentColor; }
 .cal-x { display: grid; grid-auto-flow: column; gap: 3px; margin-top: 8px; }
-.legend { display: flex; align-items: center; gap: 6px; margin-top: 18px; }
-.legend i { width: 12px; height: 12px; background: #fff; display: inline-block; }
+.cal-foot { display: flex; justify-content: space-between; gap: 16px; margin-top: 18px; }
+.cal-read { opacity: .8; min-height: 16px; } .cal-read b { font-weight: 700; }
+.legend { display: flex; align-items: center; gap: 4px; opacity: .7; }
+.legend i { width: 10px; height: 10px; background: currentColor; display: inline-block; }
 
-/* 03 最长的一天 / 深夜 */
-.clock { font-size: clamp(200px, 30vw, 500px); margin-left: -.04em; }
-.nights { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 6px; margin-top: 56px; }
-.nights div { border-top: 1px solid #fff; padding-top: 10px; }
-.nights b { display: block; font-size: clamp(28px, 3vw, 46px); margin-top: 6px; }
-.nights .late b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
-.nights img { margin-top: 10px; }
-.duo { display: grid; grid-template-columns: 1fr 1fr; gap: var(--pad); margin-top: 48px; }
-.duo .d { font-size: clamp(110px, 13vw, 210px); }
-.duo .bar24 { display: grid; grid-template-columns: repeat(24, minmax(0, 1fr)); height: 10px; gap: 1px; margin-top: 18px; }
-.duo .bar24 i { background: rgba(255,255,255,.15); }
-.duo .bar24 i.on { background: #fff; }
+/* A3 深夜：数字像翻页钟一样滚到位；每个月最晚的一次，像一道从晚上九点拉出去的光 */
+.clock { font-size: clamp(180px, 28vw, 480px); margin-left: -.04em; display: flex; }
+.od { display: inline-block; height: .84em; overflow: hidden; }
+.od > span { display: flex; flex-direction: column; transition: transform 2.2s var(--ez) calc(var(--i) * 140ms); }
+.od i { display: block; height: .84em; line-height: .84em; font-style: normal; }
+.go .od > span { transform: translateY(calc(var(--d) * -.84em)); }
+.lates { margin-top: 64px; }
+.lr { display: grid; grid-template-columns: 52px minmax(0, 1fr); align-items: center; height: 30px; opacity: .4; }
+.lr.on { opacity: 1; }
+.lr .tr { position: relative; height: 100%; }
+.lr .tr i { position: absolute; left: 0; top: 50%; height: 1px; width: calc(var(--w) * 100%); background: currentColor; transform-origin: left; transform: scaleX(0); transition: transform 1.3s cubic-bezier(.6,0,.2,1) calc(var(--i) * 90ms); }
+.lr.on .tr i { height: 3px; margin-top: -1px; }
+.lr .tr u { position: absolute; left: calc(var(--w) * 100%); top: 50%; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; background: currentColor; transform: scale(0); transition: transform .5s var(--ez) calc(1.1s + var(--i) * 90ms); }
+.lr.on .tr u { width: 15px; height: 15px; margin: -7.5px 0 0 -7.5px; box-shadow: 0 0 0 6px color-mix(in srgb, currentColor 20%, transparent); }
+.lr .tr b { position: absolute; left: calc(var(--w) * 100% + 16px); top: 50%; transform: translateY(-50%); opacity: 0; transition: opacity .5s ease calc(1.2s + var(--i) * 90ms); }
+.lates.in .tr i { transform: none; } .lates.in .tr u { transform: none; } .lates.in .tr b { opacity: 1; }
+.late-x { position: relative; height: 22px; margin: 10px 0 0 52px; border-top: 1px solid currentColor; }
+.late-x span { position: absolute; top: 8px; transform: translateX(-50%); opacity: .6; }
 
-/* 04 一天之中 */
-.day-strip { display: flex; height: clamp(240px, 44vh, 440px); margin-top: 56px; gap: 3px; }
-.day-strip div { display: flex; flex-direction: column; justify-content: space-between; padding: 14px; background: rgba(255,255,255,.1); min-width: 0; }
-.day-strip div.pk { background: #fff; color: #000; }
-.day-strip b { font-size: clamp(40px, 5vw, 80px); line-height: .9; }
+/* A4 一天之中：一张在转的唱片，外圈按时段分成六段 */
+.dgrid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--pad); align-items: center; }
+.dgrid .say { grid-column: 1 / 6; }
+.dwrap { grid-column: 7 / 13; position: relative; width: min(66vh, 100%, 600px); aspect-ratio: 1; margin: 40px auto; }
+.dd { position: absolute; inset: 9%; border-radius: 50%; box-shadow: 0 40px 80px rgba(0,0,0,.5); }
+.dd .spin { position: absolute; inset: 0; border-radius: 50%; animation: spin 7s linear infinite; }
+.dlbl { position: absolute; inset: 33%; border-radius: 50%; background: #F2F2F2; color: #0A0A0A; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.dlbl b { font: 800 clamp(22px, 3vw, 44px)/1 var(--cjk); margin: 6px 0 4px; }
+.dlbl::after { content: ''; position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; margin: -4px; border-radius: 50%; background: #000; opacity: .0; }
+.dn { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.dn circle { fill: none; stroke: currentColor; stroke-width: 2.6; opacity: .32; transition: stroke-dasharray 1.3s cubic-bezier(.6,0,.2,1) calc(var(--i) * .16s); }
+.dn circle.pk { opacity: 1; stroke-width: 3.4; }
+.dl { position: absolute; transform: translate(-50%, -50%); text-align: center; white-space: nowrap; opacity: 0; transition: opacity .6s ease calc(.6s + var(--i) * .16s); }
+.dl b { display: block; font-size: 20px; font-stretch: 75%; font-weight: 700; margin-top: 2px; letter-spacing: 0; }
+.dl.pk b { font-size: 30px; }
+.dwrap.in .dl { opacity: 1; }
 
-/* 05 月份 */
-.ridge { margin-top: 40px; padding-top: 90px; }
+/* A5 月份：每一条线是一个月，从左往右依次画出来 */
+.ridge { margin-top: 32px; padding-top: 90px; }
 .ridge .r { display: grid; grid-template-columns: 48px minmax(0, 1fr) 56px; column-gap: 16px; align-items: end; height: 24px; }
 .ridge .w { position: relative; height: 100%; }
-.ridge svg { position: absolute; left: 0; bottom: 0; width: 100%; height: 110px; overflow: visible; }
+.ridge svg { position: absolute; left: 0; bottom: 0; width: 100%; height: 110px; overflow: visible; clip-path: inset(-20px 100% -4px 0); transition: clip-path 1.6s cubic-bezier(.6,0,.2,1) calc(var(--i) * 110ms); }
+.ridge.in svg { clip-path: inset(-20px -2px -4px 0); }
 .ridge .fill { fill: #000; }
 .ridge .line { fill: none; stroke: #fff; stroke-width: 1.4; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
-.ridge .r.pk .line { stroke-width: 2.2; }
+.ridge .r.pk .line { stroke-width: 2.4; }
 .ridge .r.fut .line { opacity: .25; }
 .ridge .r > span { line-height: 1; padding-bottom: 1px; }
 .ridge .r > span:last-child { text-align: right; }
-.ridge-x { display: grid; grid-template-columns: 48px minmax(0, 1fr) 56px; column-gap: 16px; margin-top: 12px; border-top: 1px solid #fff; padding-top: 8px; }
-.ridge-x div { display: flex; justify-content: space-between; }
+.mtop { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 6px; border-top: 1px solid currentColor; padding-top: 10px; margin-top: 18px; }
+.mtop .cw { position: relative; display: block; margin-top: 8px; overflow: hidden; }
+.mtop .cw img { transition: transform .5s var(--ez); }
+.mtop .cw .t { position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 6px 6px; background: linear-gradient(transparent, rgba(0,0,0,.85)); color: #fff; font: 600 11px/1.3 var(--cjk); letter-spacing: 0; text-transform: none;
+  opacity: 0; transform: translateY(6px); transition: opacity .25s, transform .25s; }
+.mtop > div:hover .cw img { transform: scale(1.06); }
+.mtop > div:hover .t { opacity: 1; transform: none; }
 
-/* 翻面 */
-.flip { padding-top: 120px; padding-bottom: 140px; }
-.flip > .cap { display: flex; justify-content: space-between; gap: 16px; border-top: 1px solid currentColor; padding-top: 12px; }
-.flip > .cap:last-child { border-top: 0; border-bottom: 1px solid currentColor; padding: 0 0 12px; }
-.flip-mid { display: flex; align-items: center; gap: 4vw; padding: 56px 0; }
-.flip-mid b { font-size: clamp(110px, 19vw, 320px); }
-.flip-disc { position: relative; flex: none; width: clamp(110px, 17vw, 260px); aspect-ratio: 1; box-shadow: 0 30px 60px rgba(0,0,0,.6); border-radius: 50%; }
-.flip-disc .spin { position: absolute; inset: 0; border-radius: 50%; animation: spin 1.8s linear infinite; }
+/* 翻面：唱片跟着滚动在空中翻过来 */
+.flip { position: relative; height: 220vh; }
+.flip-pin { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; justify-content: center; padding: 72px var(--pad); overflow: hidden; }
+.flip-pin > .cap { display: flex; justify-content: space-between; gap: 16px; border-top: 1px solid #fff; padding-top: 12px; }
+.flip-pin > .cap:last-child { border-top: 0; border-bottom: 1px solid #fff; padding: 0 0 12px; }
+.flip-mid { display: flex; align-items: center; gap: 5vw; padding: 48px 0; perspective: 1600px; }
+.flip-disc { position: relative; flex: none; width: clamp(150px, 26vw, 400px); aspect-ratio: 1; transform-style: preserve-3d; will-change: transform; }
+.flip-disc .face { position: absolute; inset: 0; border-radius: 50%; backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: 0 40px 80px rgba(0,0,0,.6); }
+.flip-disc .face.b { transform: rotateY(180deg); }
+.flip-disc .spin { position: absolute; inset: 0; border-radius: 50%; animation: spin 2.4s linear infinite; }
 .flip-disc .lbl { position: absolute; inset: 33%; border-radius: 50%; background: #F2F2F2; color: #0A0A0A; display: flex; flex-direction: column; align-items: center; justify-content: center;
-  font: 700 clamp(5px, .5vw, 8px)/1.25 var(--sans); letter-spacing: .1em; text-transform: uppercase; text-align: center; }
-.flip-disc .lbl b { font-size: 2.4em; font-stretch: 62%; font-weight: 800; letter-spacing: 0; margin: 2px 0; }
-.flip-disc .lbl::after { content: ''; position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px; border-radius: 50%; background: #000; }
-@media (prefers-reduced-motion: reduce) { .flip-disc .spin, .sot .vinyl .spin { animation: none; } }
-.mtop { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 6px; border-top: 1px solid #fff; padding-top: 10px; margin-top: 8px; }
-.mtop .t { font-family: var(--cjk); text-transform: none; letter-spacing: 0; font-weight: 600; font-size: 12px; line-height: 1.3; margin-top: 8px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-.mtop .p { font-size: 11px; opacity: .55; margin-top: 2px; }
-.mtop [data-note] img, .runners [data-note] img, .mart [data-note] img { transition: transform .4s cubic-bezier(.2,.7,.2,1); }
-.mtop [data-note]:hover img, .runners [data-note]:hover img, .mart [data-note]:hover img { transform: translateY(-4px); }
+  font: 700 clamp(6px, .6vw, 9px)/1.25 var(--sans); letter-spacing: .1em; text-transform: uppercase; text-align: center; }
+.flip-disc .face.b .lbl { background: #0A0A0A; color: #F2F2F2; box-shadow: inset 0 0 0 1px #333; }
+.flip-disc .lbl b { font-size: 3.4em; font-stretch: 62%; font-weight: 800; letter-spacing: 0; margin: 2px 0; line-height: 1; }
+.flip-w { position: relative; font-size: clamp(110px, 17vw, 300px); line-height: .84; flex: 1; min-width: 0; height: .84em; }
+.flip-w span { position: absolute; left: 0; top: 0; white-space: nowrap; will-change: transform, opacity; }
 
-/* 06 年度之歌 */
+/* B1 年度之歌 */
 .sot { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--pad); align-items: end; }
 .sot .sleeve { grid-column: 1 / 6; position: relative; }
 .sot .sleeve .art { position: relative; z-index: 1; box-shadow: 0 40px 80px rgba(0,0,0,.35); }
-.sot .vinyl { position: absolute; top: 2%; left: 2%; width: 96%; aspect-ratio: 1; transition: transform 1.6s cubic-bezier(.2,.7,.2,1) .4s; box-shadow: 0 30px 60px rgba(0,0,0,.4); }
-.reveal.in .sot .vinyl { transform: translateX(46%); }
+.sot .vinyl { position: absolute; top: 2%; left: 2%; width: 96%; aspect-ratio: 1; transition: transform 1.8s var(--ez) .4s; box-shadow: 0 30px 60px rgba(0,0,0,.4); border-radius: 50%; }
+.sot.in .vinyl { transform: translateX(46%) rotate(30deg); }
 .sot .vinyl .spin { position: absolute; inset: 0; border-radius: 50%; animation: spin 1.8s linear infinite; }
 .sot .vinyl .lbl { position: absolute; inset: 34%; border-radius: 50%; background: center / cover; }
 .sot .vinyl .lbl::after { content: ''; position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; margin: -4px; border-radius: 50%; background: #000; }
@@ -171,53 +170,70 @@ body { background: #000; color: #fff; }
 .go-note { display: inline-block; margin-top: 24px; padding: 10px 16px; border: 1px solid currentColor; transition: background .2s, color .2s; }
 .go-note:hover { background: rgba(128,128,128,.2); }
 .sot h3 { font-family: var(--cjk); font-size: clamp(36px, 4.4vw, 68px); font-weight: 800; line-height: 1.08; margin: 14px 0 10px; }
-.sot .pc { font-size: clamp(120px, 14vw, 220px); margin-top: 24px; }
-.sot p.why { font-family: var(--cjk); font-size: 17px; line-height: 1.6; margin-top: 24px; max-width: 26em; }
+.sot .pc { font-size: clamp(130px, 15vw, 240px); margin-top: 20px; }
+.sot p.why { font-family: var(--cjk); font-size: 17px; line-height: 1.6; margin-top: 22px; max-width: 26em; }
 .runners { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--pad); margin-top: 72px; border-top: 1px solid currentColor; padding-top: 14px; }
 .runners .t { font-family: var(--cjk); font-weight: 700; margin-top: 10px; }
 .runners .p { font-size: 11px; opacity: .7; margin-top: 4px; }
+.runners > div, .mart > div { transition: transform .4s var(--ez); }
+.runners [data-note]:hover, .mart [data-note]:hover { transform: translateY(-4px); }
 
-/* 07 年度艺人 */
-.mart { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 6px; margin-top: 48px; }
+/* B2 年度艺人：圆形头像外面一圈慢慢转的字 */
+.ahero { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--pad); align-items: center; }
+.ap { grid-column: 1 / 6; position: relative; aspect-ratio: 1; }
+.ap img { position: absolute; inset: 13%; width: 74%; border-radius: 50%; transform: scale(.85); opacity: 0; transition: transform 1.4s var(--ez), opacity .8s ease; }
+.ap.in img { transform: none; opacity: 1; }
+.ap svg { position: absolute; inset: 0; width: 100%; height: 100%; animation: spin 36s linear infinite; overflow: visible; }
+.ap text { fill: currentColor; font: 700 8.6px var(--sans); letter-spacing: .14em; text-transform: uppercase; }
+.ahero .info { grid-column: 7 / 13; }
+.ahero h3 { font-family: var(--cjk); font-size: clamp(56px, 8vw, 128px); font-weight: 900; line-height: 1; margin-top: 14px; }
+.mart { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 8px; margin-top: 20px; }
 .mart img { border-radius: 50%; }
 .mart .n { font-family: var(--cjk); font-size: 12px; font-weight: 600; margin-top: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mart .m { font-size: 10px; opacity: .55; margin-top: 2px; }
 .mart .hl img { box-shadow: 0 0 0 3px currentColor; }
-.ahero { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--pad); align-items: end; }
-.ahero img { grid-column: 1 / 5; border-radius: 50%; }
-.ahero .info { grid-column: 6 / 13; }
-.ahero h3 { font-family: var(--cjk); font-size: clamp(56px, 8vw, 128px); font-weight: 900; line-height: 1; }
+.sub-cap { margin-top: 80px; border-top: 1px solid currentColor; padding-top: 12px; }
 
-/* 08 口味 */
-.taste { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--pad); margin-top: 56px; }
-.taste .blk { border-top: 1px solid #fff; padding-top: 12px; }
-.taste .stack { display: flex; height: 18px; gap: 2px; margin: 14px 0 18px; }
-.taste .stack i { background: rgba(255,255,255,.3); }
-.taste .stack i:first-child { background: #fff; }
-.taste li { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--hair); font-family: var(--cjk); }
-.taste li b { font-family: var(--sans); font-weight: 700; }
-.oldest { display: grid; grid-template-columns: 120px 1fr; gap: 24px; align-items: center; margin-top: 64px; border-top: 1px solid #fff; padding-top: 18px; }
+/* B3 口味：三个大百分比 */
+.taste { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--pad); margin-top: 64px; }
+.taste .blk { border-top: 1px solid currentColor; padding-top: 12px; }
+.taste .pct { display: block; font-size: clamp(96px, 11vw, 190px); margin-top: 18px; }
+.taste .pct small { font-size: .4em; }
+.taste .top1 { font-family: var(--cjk); font-size: clamp(20px, 1.8vw, 26px); font-weight: 700; margin-top: 10px; }
+.taste .stack { display: flex; height: 6px; gap: 2px; margin: 18px 0 12px; }
+.taste .stack i { background: color-mix(in srgb, currentColor 30%, transparent); transform-origin: left; transform: scaleX(0); transition: transform 1s var(--ez) calc(.3s + var(--i) * 90ms); }
+.taste .stack i:first-child { background: currentColor; }
+.taste.in .stack i { transform: none; }
+.taste .rest { font-family: var(--cjk); font-size: 13px; opacity: .6; }
+.oldest { display: grid; grid-template-columns: 96px 1fr; gap: 24px; align-items: center; margin-top: 72px; border-top: 1px solid currentColor; padding-top: 18px; }
+.oldest .say { font-size: clamp(20px, 2vw, 28px); margin-top: 6px; }
 
-/* 09 红心 */
-.months { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 6px; align-items: end; margin-top: 48px; min-height: 30vh; }
+/* B4 喜欢：每个月的封面一张张落下来 */
+.months { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 6px; align-items: end; margin-top: 56px; min-height: 30vh; }
 .months .m { display: flex; flex-wrap: wrap-reverse; align-content: flex-start; gap: 2px; }
-.months .m img { width: calc(50% - 1px); aspect-ratio: 1; object-fit: cover; transition: transform .3s; }
-.months .m img:hover { transform: scale(1.6); position: relative; z-index: 2; }
+.months .m img { width: calc(50% - 1px); aspect-ratio: 1; object-fit: cover; opacity: 0; transform: translateY(-80px) rotate(-6deg);
+  transition: opacity .5s ease, transform .9s cubic-bezier(.3,1.35,.5,1); transition-delay: calc(var(--m) * 110ms + var(--j) * 35ms); }
+.months.in .m img { opacity: 1; transform: none; }
+.months .m img:hover { transform: scale(1.6); position: relative; z-index: 2; transition-delay: 0s; }
 .months .m.fut { opacity: .25; }
-.months-x { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 6px; border-top: 1px solid #fff; margin-top: 8px; padding-top: 8px; }
+.months-x { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 6px; border-top: 1px solid currentColor; margin-top: 8px; padding-top: 8px; }
 .months-x b { display: block; font-size: 28px; }
 .notes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--pad); margin-top: 80px; }
-.note { border-top: 1px solid #fff; padding-top: 12px; }
+.note { border-top: 1px solid currentColor; padding-top: 12px; }
 .note .quad { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; margin: 14px 0; }
 .note p { font-family: var(--cjk); font-size: 15px; line-height: 1.6; }
 .note h4 { font-size: 64px; margin-top: 8px; }
 
-/* 10 此刻 */
-.now { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); margin-top: 48px; }
-.now img.dim { filter: grayscale(1); opacity: .35; }
+/* B5 此刻 */
+.now { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); margin-top: 56px; }
+.now img { opacity: 0; transform: scale(.6); transition: opacity .5s ease, transform .8s var(--ez); transition-delay: calc(var(--i) * 22ms); }
+.now.in img { opacity: 1; transform: none; }
+.now.in img.dim { filter: grayscale(1); opacity: .3; }
 
 /* 封底 */
 .back h2 { font-size: clamp(120px, 20vw, 320px); margin-left: -.04em; }
+.more-btn { margin-top: 40px; background: none; color: inherit; border: 1px solid currentColor; padding: 14px 20px; cursor: pointer; font-family: var(--sans); }
+.more-btn:hover { background: rgba(255,255,255,.1); }
 .liner { columns: 3; column-gap: var(--pad); margin-top: 40px; }
 .liner li { break-inside: avoid; display: grid; grid-template-columns: 26px 40px minmax(0, 1fr) 40px; gap: 10px; align-items: center; padding: 6px 0; border-top: 1px solid var(--hair); font-family: var(--cjk); font-size: 13px; }
 .liner li .t { overflow: hidden; }
@@ -228,57 +244,70 @@ body { background: #000; color: #fff; }
 .end { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--pad); margin-top: 120px; border-top: 1px solid #fff; padding-top: 16px; }
 .end .big span { display: inline-block; white-space: nowrap; }
 .end .big { grid-column: 1 / 8; font-family: var(--cjk); font-weight: 800; font-size: clamp(32px, 4vw, 60px); line-height: 1.15; }
-.end .small { grid-column: 9 / 13; }
+.end .small { grid-column: 9 / 13; font-family: var(--cjk); font-size: 13px; opacity: .6; line-height: 1.7; }
 .end a { text-decoration: underline; text-underline-offset: 3px; }
+.card-btn { background: #fff; color: #000; border: 0; padding: 14px 20px; cursor: pointer; font-family: var(--sans); margin-top: 40px; }
+.card-btn:hover { background: #ddd; }
+
+/* 年度卡片预览 */
+.cardv { position: fixed; inset: 0; z-index: 70; background: rgba(0,0,0,.86); display: flex; align-items: center; justify-content: center; gap: 32px; padding: 32px; opacity: 0; transition: opacity .3s; }
+.cardv.on { opacity: 1; }
+.cardv img { max-height: calc(100vh - 64px); max-width: min(540px, 100%); box-shadow: 0 30px 80px rgba(0,0,0,.6); }
+.cardv .side { display: flex; flex-direction: column; gap: 10px; max-width: 220px; color: #fff; }
+.cardv .side p { font-family: var(--cjk); font-size: 13px; opacity: .6; line-height: 1.6; }
+.cardv .side a, .cardv .side button { text-align: center; padding: 12px 16px; border: 1px solid #fff; background: none; color: #fff; cursor: pointer; font: 600 11px/1.2 var(--sans); letter-spacing: .08em; text-transform: uppercase; }
+.cardv .side a { background: #fff; color: #000; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cv-y span, .cv-kick, .cv-foot { animation: none; opacity: 1; transform: none; filter: none; }
+  .cv-foot .hint i { animation: none; }
+  .say .cl, .cal i, .lr .tr i, .lr .tr u, .lr .tr b, .dl, .taste .stack i, .months .m img, .now img, .ap img, .od > span { transition: none !important; }
+  .say .cl, .cal i, .months .m img, .now img, .ap img, .dl { opacity: 1; transform: none; }
+  .lr .tr i, .lr .tr u, .taste .stack i { transform: none; } .lr .tr b { opacity: 1; }
+  .ridge svg { clip-path: none; transition: none; } .wave { clip-path: none; }
+  .dd .spin, .flip-disc .spin, .sot .vinyl .spin, .ap svg { animation: none; }
+  .flip { height: auto; } .flip-pin { position: relative; height: auto; }
+}
 
 @media (max-width: 720px) {
   .toc { display: none; }
-  .contents { padding-top: 72px; padding-bottom: 88px; }
-  .ct-cols { grid-template-columns: 1fr; row-gap: 40px; margin-top: 32px; }
-  .ct-cols button { grid-template-columns: 30px minmax(0, 1fr) auto; }
-  .ct-cols .lead { display: none; }
-  .ct-cols .nm small { white-space: normal; }
-  .ct-cols .v b { font-size: 40px; }
-  .ct-foot { flex-direction: column-reverse; align-items: stretch; }
+  .cv-y { font-size: 42vw; }
+  .cv-kick { top: 56px; } .cv-kick .cat { display: none; }
+  .cv-foot { padding-left: 60px; }
   .cardv { flex-direction: column; gap: 16px; padding: 20px; }
   .cardv img { max-height: calc(100vh - 200px); }
   .cardv .side { max-width: none; width: 100%; flex-direction: row; flex-wrap: wrap; }
   .cardv .side p { flex-basis: 100%; }
   .cardv .side a, .cardv .side button { flex: 1; }
-  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .sot .sleeve { grid-column: 1 / 13; width: 74%; }
-  .reveal.in .sot .vinyl { transform: translateX(30%); }
-  .sot .info, .ahero img, .ahero .info, .end .big, .end .small { grid-column: 1 / 13; }
-  .sot .sleeve, .ahero img { margin-bottom: 32px; }
-  .duo, .taste, .notes { grid-template-columns: 1fr; }
+  .giant { font-size: 36vw; }
+  .clock { font-size: 30vw; }
+  .say { font-size: 22px; }
+  .tw-x { font-size: 9px; letter-spacing: 0; }
+  .cal-wrap { overflow-x: auto; margin: 0 calc(-1 * var(--pad)); padding: 0 var(--pad); scrollbar-width: none; }
+  .cal, .cal-x { width: 680px; }
+  .cal-foot { flex-direction: column; }
+  .late-x span { font-size: 9px; }
+  .dgrid .say, .dwrap { grid-column: 1 / 13; }
+  .dwrap { width: 78vw; margin: 56px auto 24px; }
+  .dl b { font-size: 15px; } .dl.pk b { font-size: 20px; } .dl { font-size: 9px; }
+  .ridge .r { grid-template-columns: 30px minmax(0, 1fr) 34px; column-gap: 8px; height: 18px; }
+  .ridge svg { height: 70px; }
+  .ridge { padding-top: 56px; }
+  .mtop { gap: 3px; font-size: 9px; letter-spacing: 0; } .mtop .cw .t { display: none; }
+  .flip-mid { flex-direction: column; align-items: flex-start; gap: 28px; }
+  .flip-w { font-size: 26vw; width: 100%; flex: none; }
+  .sot .sleeve { grid-column: 1 / 13; width: 74%; margin-bottom: 32px; }
+  .sot.in .vinyl { transform: translateX(30%) rotate(30deg); }
+  .sot .info, .ap, .ahero .info, .end .big, .end .small { grid-column: 1 / 13; }
+  .ap { width: 86%; margin: 0 auto 24px; }
+  .taste, .notes { grid-template-columns: 1fr; row-gap: 40px; }
   .runners { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .nights, .mart { grid-template-columns: repeat(5, minmax(0, 1fr)); row-gap: 20px; }
-  .mtop .t, .mtop .p { display: none; }
-  .day-strip { flex-direction: column; height: auto; }
-  .day-strip div { flex: none !important; flex-direction: row; align-items: baseline; }
+  .mart { grid-template-columns: repeat(5, minmax(0, 1fr)); row-gap: 20px; }
+  .months { gap: 3px; } .months-x { font-size: 9px; letter-spacing: 0; gap: 3px; } .months-x b { font-size: 18px; }
+  .note h4 { font-size: 48px; }
   .liner { columns: 1; }
   .now { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .hide-s { display: none; }
-  .cover .row { flex-wrap: wrap; row-gap: 14px; }
-  .wave { order: -1; flex-basis: 100%; max-width: none; height: 40px; gap: 0; }
-  .legend { flex-wrap: wrap; row-gap: 6px; }
-  .cover .kick { display: flex; justify-content: space-between; gap: 16px; }
-.cover h1 { font-size: 44vw; }
-  .giant { font-size: 40vw; }
-  .clock { font-size: 30vw; }
-  .cal-wrap { overflow-x: auto; margin: 0 calc(-1 * var(--pad)); padding: 0 var(--pad); scrollbar-width: none; }
-  .cal, .cal-x { width: 680px; }
-  .yrs { gap: 3px; }
-  .yrs b { font-size: 12px; }
-  .ridge .r, .ridge-x { grid-template-columns: 30px minmax(0, 1fr) 34px; column-gap: 8px; height: 18px; }
-  .ridge-x { height: auto; }
-  .ridge svg { height: 70px; }
-  .ridge { padding-top: 56px; }
-  .flip-mid { flex-direction: column; align-items: flex-start; gap: 24px; }
-  .yrs-x, .mtop, .months-x { font-size: 9px; letter-spacing: 0; gap: 3px; }
-  .months-x b { font-size: 18px; }
-  .duo .d { font-size: 28vw; }
-  .note h4 { font-size: 48px; }
 }
 </style>
 </head>
@@ -287,83 +316,81 @@ body { background: #000; color: #fff; }
 <div class="top pad cap"><span><a href="../" id="top-nick">← Listening</a> &nbsp;/&nbsp; 2026</span><span class="hide-s">Annual Report</span></div>
 <nav class="toc" id="toc"></nav>
 
-<header class="cover">
-  <div class="mosaic" id="mosaic"></div>
-  <div class="shade"></div>
-  <div class="ttl">
-    <div class="cap kick"><span id="c-kicker">—</span><span class="cat" id="cat">33⅓ RPM · Side A / B</span></div>
-    <h1 class="xl reveal">2026</h1>
-    <div class="row cap">
-      <span id="c-sub">—</span>
-      <div class="wave" id="wave" title="每一根竖线是一天的听歌时长"></div>
-      <span>Scroll ↓</span>
-    </div>
+<header class="cover" id="cover">
+  <div class="cv-pin">
+    <div class="cv-stage" id="cv-stage"><div class="cv-space" id="cv-space"></div></div>
+    <div class="cv-shade" id="cv-shade"></div>
+    <div class="cv-yw" id="cv-yw"><h1 class="xl tnum cv-y" aria-label="2026"><span style="--i:0">2</span><span style="--i:1">0</span><span style="--i:2">2</span><span style="--i:3">6</span></h1></div>
+    <div class="cap cv-kick cv-fade"><span id="c-kicker">—</span><span class="cat" id="cat">33⅓ RPM · Side A / B</span></div>
+    <div class="cv-end" id="cv-end"><span class="cap">Side A · Press play</span><p>这一年，从按下播放开始。</p></div>
+    <div class="cap cv-foot cv-fade"><span id="c-sub">—</span><span class="hint">Scroll<i></i></span></div>
   </div>
 </header>
 
-<section class="contents pad" id="contents" aria-label="目录">
-  <div class="ct-h cap"><span>Contents · 目录</span><span id="ct-cat"></span></div>
-  <div class="ct-cols"><div><p class="cap ct-side">Side A · 时间</p><ol id="ct-a"></ol></div><div><p class="cap ct-side">Side B · 歌与人</p><ol id="ct-b"></ol></div></div>
-  <div class="ct-foot"><span class="cap">点任意一行，跳到那一章</span><button class="card-btn cap" data-card>Save the card · 保存年度卡片 ↓</button></div>
-</section>
-
 <main>
   <section class="ch" data-t="Time"><div class="ch-h cap"><span>A1</span><span>Minutes · 听歌时长</span></div>
-    <div class="reveal"><div class="giant xl tnum" id="t-h">—</div><p class="say" id="t-say"></p><div class="kpis cap" id="t-kpi"></div>
-      <div class="yrs" id="yrs"></div><div class="yrs-x cap" id="yrs-x"></div></div>
+    <div class="ch-b"><div class="giant xl tnum" id="t-h" data-par>—</div><p class="say" id="t-say"></p>
+      <div class="tw" id="tw"><div class="wave" id="wave"></div><div class="tw-ph cap" id="tw-ph"><span></span></div><div class="tw-x cap" id="tw-x"></div></div></div>
   </section>
 
-  <section class="ch" data-t="Calendar"><div class="ch-h cap"><span>A2</span><span>Calendar · 听歌年历与最长的一天</span></div>
-    <div class="reveal"><p class="say" id="cal-say"></p><p class="cal-read cap" id="cal-read" aria-live="polite">Hover a day · 把鼠标放在任意一天上</p><div class="cal-wrap"><div class="cal" id="cal"></div><div class="cal-x cap" id="cal-x"></div></div>
-      <div class="legend cap" id="legend"></div><div class="duo" id="duo"></div></div>
+  <section class="ch" data-t="Calendar"><div class="ch-h cap"><span>A2</span><span>Calendar · 听歌年历</span></div>
+    <div class="ch-b"><div class="giant xl tnum" id="cal-h" data-par>—</div><p class="say" id="cal-say"></p>
+      <div class="cal-wrap"><div class="cal" id="cal"></div><div class="cal-x cap" id="cal-x"></div></div>
+      <div class="cal-foot cap"><p class="cal-read" id="cal-read" aria-live="polite">Hover a day · 把鼠标放在任意一天上</p><div class="legend" id="legend"></div></div></div>
   </section>
 
   <section class="ch" data-t="Late"><div class="ch-h cap"><span>A3</span><span>Late Nights · 最晚的时刻</span></div>
-    <div class="reveal"><div class="clock xl tnum" id="late-t">—</div><p class="say" id="late-say"></p>
-      <div class="nights cap" id="nights"></div></div>
+    <div class="ch-b"><div class="clock xl tnum" id="late-t">—</div><p class="say" id="late-say"></p>
+      <div class="lates" id="lates"></div></div>
   </section>
 
   <section class="ch" data-t="Day"><div class="ch-h cap"><span>A4</span><span>Your Day · 一天之中</span></div>
-    <div class="reveal"><p class="say" id="dp-say"></p><div class="day-strip" id="dstrip"></div></div>
+    <div class="ch-b dgrid"><p class="say" id="dp-say"></p><div class="dwrap" id="dwrap"></div></div>
   </section>
 
   <section class="ch" data-t="Months"><div class="ch-h cap"><span>A5</span><span>Months · 每月主打</span></div>
-    <div class="reveal"><p class="say" id="mo-say"></p><div class="ridge" id="ridge"></div><div class="mtop cap" id="mtop"></div></div>
+    <div class="ch-b"><p class="say" id="mo-say"></p><div class="ridge" id="ridge"></div><div class="mtop cap" id="mtop"></div></div>
   </section>
 
-  <div class="flip pad" aria-hidden="true">
+  <div class="flip" id="flip" aria-hidden="true"><div class="flip-pin">
     <div class="cap"><span>End of Side A</span><span id="flip-a"></span></div>
-    <div class="flip-mid"><span class="flip-disc"><span class="spin vinyl-face"><span class="lbl"><span id="cat2">2026</span><b>B</b><span>33⅓ RPM</span></span></span><span class="sheen"></span></span><b class="xl">Side B</b></div>
-    <div class="cap"><span id="flip-bz">翻面 · 年度之歌、年度艺人、口味、红心、此刻</span><span id="flip-b">B1 — B5</span></div>
-  </div>
+    <div class="flip-mid"><span class="flip-disc" id="flip-disc">
+        <span class="face a"><span class="spin vinyl-face"><span class="lbl"><span class="cat2">2026</span><b>A</b><span>33⅓ RPM</span></span></span><span class="sheen"></span></span>
+        <span class="face b"><span class="spin vinyl-face"><span class="lbl"><span class="cat2">2026</span><b>B</b><span>33⅓ RPM</span></span></span><span class="sheen"></span></span></span>
+      <b class="xl flip-w"><span id="fw-a">Side A</span><span id="fw-b">Side B</span></b></div>
+    <div class="cap"><span id="flip-bz">翻面</span><span id="flip-b">B1 — B5</span></div>
+  </div></div>
 
   <section class="ch" id="sot-sec" data-t="Song"><div class="ch-h cap"><span>B1</span><span>Song of the Year · 年度之歌</span></div>
-    <div class="reveal" id="sot"></div>
+    <div class="ch-b" id="sot"></div>
   </section>
 
   <section class="ch" id="art-sec" data-t="Artist"><div class="ch-h cap"><span>B2</span><span>Artist of the Year · 年度艺人</span></div>
-    <div class="reveal" id="art"></div>
+    <div class="ch-b" id="art"></div>
   </section>
 
   <section class="ch" data-t="Taste"><div class="ch-h cap"><span>B3</span><span>Taste · 语言 · 曲风 · 年代</span></div>
-    <div class="reveal"><p class="say" id="ta-say"></p><div class="taste" id="taste"></div><div class="oldest" id="oldest"></div></div>
+    <div class="ch-b"><p class="say" id="ta-say"></p><div class="taste" id="taste"></div><div class="oldest" id="oldest"></div></div>
   </section>
 
-  <section class="ch" data-t="Likes"><div class="ch-h cap"><span>B4</span><span>Likes · 今年的红心</span></div>
-    <div class="reveal"><p class="say" id="lk-say"></p><div class="months" id="months"></div><div class="months-x cap" id="months-x"></div>
+  <section class="ch" data-t="Likes"><div class="ch-h cap"><span>B4</span><span>Liked · 今年喜欢的歌</span></div>
+    <div class="ch-b"><p class="say" id="lk-say"></p><div class="months" id="months"></div><div class="months-x cap" id="months-x"></div>
       <div class="notes" id="notes"></div></div>
   </section>
 
   <section class="ch" id="now-sec" data-t="Now"><div class="ch-h cap"><span>B5</span><span>Right Now · 此刻</span></div>
-    <div class="reveal"><p class="say" id="n-say"></p><div class="kpis cap" id="n-kpi"></div><div class="now" id="now"></div></div>
+    <div class="ch-b"><div class="giant xl tnum" id="n-h" data-par>—</div><p class="say" id="n-say"></p><div class="now" id="now"></div></div>
   </section>
 
-  <section class="ch back" data-t="Tracklist"><div class="ch-h cap"><span>Tracklist</span><span>今年点下的红心 · 按时间</span></div>
-    <h2 class="xl tnum reveal" id="b-h">—</h2>
-    <p class="say" id="b-rt" style="margin-top:20px"></p>
-    <ol class="liner" id="liner"></ol>
-    <div class="end"><p class="big" id="e-big"></p><p class="small" id="e-small"></p></div>
-    <button class="card-btn cap end-card" data-card>Save the card · 把这一年存成一张卡片 ↓</button>
+  <section class="ch back" data-t="Tracklist"><div class="ch-h cap"><span>Tracklist</span><span>今年喜欢的歌 · 按时间</span></div>
+    <div class="ch-b">
+      <h2 class="xl tnum" id="b-h">—</h2>
+      <p class="say" id="b-rt" style="margin-top:20px"></p>
+      <button class="more-btn cap" id="liner-more" aria-expanded="false"></button>
+      <ol class="liner" id="liner" hidden></ol>
+      <div class="end"><p class="big" id="e-big"></p><p class="small" id="e-small"></p></div>
+      <button class="card-btn cap" data-card>Save the card · 把这一年存成一张卡片 ↓</button>
+    </div>
   </section>
 </main>
 
@@ -380,15 +407,18 @@ body { background: #000; color: #fff; }
 <script>
 const D = window.MUSIC, LS = window.LISTEN, $ = s => document.querySelector(s);
 if (!LS || !(LS.months || []).length) {   // 没有听歌月报，就没法做年度报告
-  document.querySelector('main').innerHTML = `<section class="ch"><p class="say">这份年度报告需要网易云的听歌月报数据，这次没有读到。<span class="dim">可以回到网易云页面、确认已登录后再点一次书签。</span></p><p class="say" style="margin-top:24px"><a href="../${window.MJ_LOCAL ? '?me' : ''}" style="text-decoration:underline">← 回到主页</a></p></section>`;
+  document.querySelector('main').innerHTML = `<section class="ch"><p class="say in">这份年度报告需要网易云的听歌月报数据，这次没有读到。<span class="dim">可以回到网易云页面、确认已登录后再点一次书签。</span></p><p class="say in" style="margin-top:24px"><a href="../${window.MJ_LOCAL ? '?me' : ''}" style="text-decoration:underline">← 回到主页</a></p></section>`;
   document.querySelector('.cover').remove(); throw new Error('no LISTEN');
 }
+const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const NICK = D.profile.nick, NICK_T = window.MJ_NICK || NICK;   // NICK 用于 innerHTML，NICK_T 用于纯文本
 const CAT = ((NICK_T.match(/[A-Z]/g) || []).length >= 2 ? NICK_T.match(/[A-Z]/g).slice(0, 2).join('') : (NICK_T.match(/[A-Za-z]/g) || ['M', 'J']).slice(0, 2).join('').toUpperCase()) + '–2026';
 document.title = `2026 — ${NICK_T}`;
 // 每个章节单独渲染；某一章数据不全时只隐藏这一章，不影响其他章节
 const sect = (t, fn) => { try { fn(); } catch (e) { console.warn(t, e); const el = document.querySelector(`.ch[data-t="${t}"]`); if (el) el.remove(); } };
 const Y = 2026, pad2 = n => String(n).padStart(2, '0'), fmt = n => Math.round(n).toLocaleString('en-US');
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
+const ease = t => 1 - Math.pow(1 - t, 3), expo = t => t >= 1 ? 1 : 1 - Math.pow(2, -10 * t);
 const img = (u, s = 300) => u ? `${u}?param=${s}y${s}` : '';
 const art = (u, s, extra = '') => `<img class="art" src="${img(u, s)}" alt="" loading="lazy" crossorigin="anonymous" ${extra}>`;
 const dt = ms => new Date(ms), md = ms => `${dt(ms).getMonth() + 1} 月 ${dt(ms).getDate()} 日`;
@@ -396,14 +426,19 @@ const hm = m => `${Math.floor(m / 60)} 小时 ${Math.round(m % 60)} 分`;
 const MZH = m => (MON.indexOf(m) + 1) + ' 月';
 const mmss = sec => sec ? `${Math.floor(sec / 60)}:${pad2(Math.round(sec % 60))}` : '';
 const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const MONL = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 const now = dt(Math.max(D.fetchedAt, LS.updatedAt));
 const noteAttr = (k, v) => window.Liner && v != null && Liner.has(k, v) ? `data-note="${k}:${v}"` : '';
-const HL = {}, CARD = {};   // 每章的要点（目录用）和年度卡片要用的数据
+const CARD = {};   // 年度卡片要用的数据
 const tip = s => `title="${(s.n || '').replace(/"/g, '')}${s.a ? ' — ' + s.a.join(' / ') : ''}"`;
+// 进入屏幕时从 0 滚到目标值的数字
+const cnt = (v, dec = 0) => `<span data-count="${v}" data-dec="${dec}">${dec ? Number(v).toFixed(dec) : fmt(v)}</span>`;
+// 翻页钟式的数字：每一位从 0 滚到它自己
+const odo = str => [...str].map((ch, i) => /\d/.test(ch) ? `<span class="od"><span style="--d:${ch};--i:${i}">${[...'0123456789'].map(x => `<i>${x}</i>`).join('')}</span></span>` : `<span class="od-s">${ch}</span>`).join('');
 
 /* ---------- 听歌数据整理 ---------- */
 const MS = [...LS.months, LS.nov].filter(Boolean);       // 1 月到本月
-const days = [];                                          // [{date, min}]
+const days = [];                                          // [{t, v}]
 MS.forEach(m => { if (!m.d0 || !m.daily) return; const [y, mo, d] = m.d0.split('-').map(Number);
   m.daily.forEach((v, i) => { const t = new Date(y, mo - 1, d + i); if (t <= now && t.getMonth() === mo - 1) days.push({ t, v }); }); });
 const totalMin = MS.reduce((s, m) => s + m.min, 0);
@@ -415,6 +450,9 @@ const late = LS.months.map((m, i) => { const s = sec(m, 'lateSleep'); return s ?
 const lateness = t => { const d = dt(t); const h = d.getHours() + d.getMinutes() / 60; return h < 12 ? h + 24 : h; };
 const latest = late.length ? late.reduce((a, b) => lateness(b.t) > lateness(a.t) ? b : a) : null;
 const topDays = [...days].sort((a, b) => b.v - a.v);
+const allDays = []; for (let d = new Date(Y, 0, 1); d.getFullYear() === Y; d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1)) allDays.push(d);
+const vOf = {}; days.forEach(d => vOf[d.t.toDateString()] = d.v);
+const vmax = Math.max(...days.map(d => d.v));
 
 /* 从封面取主色 */
 const colorOf = url => new Promise(res => {
@@ -428,105 +466,147 @@ const paint = async (el, url) => { const [r, g, b] = await colorOf(url); el.data
 
 /* ---------- 封面 ---------- */
 const L = D.liked.filter(s => dt(s.at).getFullYear() === Y).sort((a, b) => a.at - b.at), N = L.length;
-const coverSongs = [...new Map([...LS.months.flatMap(m => m.topSong ? [{ n: m.topSong.n, a: m.topSong.a, pic: m.topSong.pic }, ...(m.topSong.more || []).map(x => ({ n: x[0], pic: x[1] }))] : []), ...L].map(s => [s.pic, s])).values()];
-$('#mosaic').innerHTML = coverSongs.map(s => `<img class="art" src="${img(s.pic, 240)}" alt="" ${tip(s)} onload="this.classList.add('on')">`).join('');
-const fit = () => $('#mosaic').style.setProperty('--cols', Math.ceil(Math.sqrt(coverSongs.length * innerWidth / innerHeight)));
-fit(); addEventListener('resize', fit);
-const allDays = []; for (let d = new Date(Y, 0, 1); d.getFullYear() === Y; d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1)) allDays.push(d);
-const vOf = {}; days.forEach(d => vOf[d.t.toDateString()] = d.v);
-const vmax = Math.max(...days.map(d => d.v));
-$('#wave').innerHTML = allDays.map(d => { const v = vOf[d.toDateString()]; return v === undefined ? '<i class="fut" style="height:6%"></i>' : `<i style="height:${Math.max(2, Math.sqrt(v / vmax) * 100)}%"></i>`; }).join('');
+const coverSongs = [...new Map([...LS.months.flatMap(m => m.topSong ? [{ n: m.topSong.n, a: m.topSong.a, pic: m.topSong.pic }, ...(m.topSong.more || []).map(x => ({ n: x[0], pic: x[1] }))] : []), ...L].filter(s => s.pic).map(s => [s.pic, s])).values()];
 $('#c-kicker').textContent = `${NICK_T} — The Year in Music`;
 $('#top-nick').textContent = `← ${NICK_T} — Listening`;
-$('#cat').textContent = `${CAT} · 33⅓ RPM · Side A / B`; $('#cat2').textContent = CAT;
+$('#cat').textContent = `${CAT} · 33⅓ RPM · Side A / B`; document.querySelectorAll('.cat2').forEach(x => x.textContent = CAT);
 let recPic = (L[0] || D.allTime[0] || {}).pic;
 $('#c-sub').textContent = `${fmt(totalMin / 60)} hours · ${listened} days · until ${now.getMonth() + 1}.${now.getDate()}`;
 
-/* ---------- 01 时长 ---------- */
+// 入场：每张封面从很深的地方飞过来，落进墙里的位置；往下滚：镜头往前冲，整面墙炸开、从身边掠过
+(function mountCover(list) {
+  const cv = $('#cover'), stage = $('#cv-stage'), space = $('#cv-space'), yw = $('#cv-yw'), shade = $('#cv-shade'), fades = [...document.querySelectorAll('.cv-fade')], endEl = $('#cv-end');
+  if (!list.length) return;
+  let items = [], P = 820, t0 = 0, sp = 0, mx = 0, my = 0, tmx = 0, tmy = 0, queued = false, introEnd = 0;
+  const rnd = (i, k) => { const a = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return a - Math.floor(a); };
+  const build = () => {
+    const W = innerWidth, H = Math.max(560, innerHeight), narrow = W < 720;
+    P = narrow ? 560 : 820; stage.style.perspective = P + 'px';
+    const s = Math.round(Math.max(narrow ? 66 : 96, Math.sqrt(W * H / list.length)));
+    let cols = Math.ceil(W / s) + 2, rows = Math.ceil(H / s) + 2; if (cols % 2 === 0) cols++; if (rows % 2 === 0) rows++;
+    const w = s - (narrow ? 3 : 5), md = Math.hypot(cols, rows) / 2;
+    items = [];
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      const i = items.length, dx = c - (cols - 1) / 2, dy = r - (rows - 1) / 2;
+      items.push({ x: dx * s, y: dy * s, zj: (rnd(i, 3) - .35) * P * 1.1, z0: -P * (4 + rnd(i, 1) * 9), sx: 1.4 + rnd(i, 4) * 1.4,
+        d: rnd(i, 2) * .6 + Math.hypot(dx, dy) / md * .5, s: list[(i * 13 + r) % list.length] });
+    }
+    introEnd = Math.max(...items.map(t => t.d)) + 1.9;
+    space.innerHTML = items.map(t => `<img src="${img(t.s.pic, s > 130 ? 300 : 200)}" alt="" draggable="false" style="width:${w}px;height:${w}px;margin:${-w / 2}px 0 0 ${-w / 2}px">`).join('');
+    items.forEach((t, k) => t.el = space.children[k]);
+    cv.style.height = REDUCE ? '100vh' : `calc(100vh + ${narrow ? 110 : 140}vh)`;
+  };
+  const frame = nowT => {
+    queued = false;
+    const t = REDUCE ? 99 : t0 ? Math.max(0, (nowT - t0) / 1000) : 0;
+    const len = Math.max(1, cv.offsetHeight - innerHeight), p = clamp(scrollY / len, 0, 1);
+    sp += (p - sp) * .16; if (Math.abs(p - sp) < .0004) sp = p;
+    mx += (tmx - mx) * .06; my += (tmy - my) * .06;
+    const cam = Math.pow(sp, 1.2) * P * 1.3, ex = ease(clamp(sp * 1.2, 0, 1));
+    items.forEach(it => {
+      const a = expo(clamp((t - it.d) / 1.9, 0, 1));
+      const z = lerp(it.z0, 0, a) + it.zj * ex + cam;
+      if (z > P - 30) { if (it.v !== 0) { it.el.style.visibility = 'hidden'; it.v = 0; } return; }
+      if (it.v === 0) it.el.style.visibility = ''; it.v = 1;
+      const near = z > P * .5 ? Math.max(0, 1 - (z - P * .5) / (P * .5 - 30)) : 1;
+      const k = lerp(it.sx, 1, a);   // 飞来时从更外圈收拢
+      it.el.style.transform = `translate3d(${(it.x * k).toFixed(1)}px,${(it.y * k).toFixed(1)}px,${z.toFixed(1)}px)`;
+      it.el.style.opacity = (Math.min(1, a * 1.6) * (.35 + .65 * near)).toFixed(3);
+    });
+    space.style.transform = `rotateZ(${(sp * 16).toFixed(2)}deg) rotateX(${(my * 7).toFixed(2)}deg) rotateY(${(-mx * 9).toFixed(2)}deg)`;
+    // 2026 先往前冲，再散开
+    yw.style.transform = `scale(${(1 + Math.pow(sp, 1.5) * 22).toFixed(3)})`;
+    yw.style.opacity = (1 - clamp((sp - .08) / .12, 0, 1)).toFixed(3);
+    shade.style.opacity = lerp(1, .15, ex).toFixed(3);
+    stage.style.opacity = (1 - clamp((sp - .9) / .1, 0, 1)).toFixed(3);
+    endEl.style.opacity = clamp((sp - .6) / .2, 0, 1).toFixed(3); endEl.style.transform = `translateY(${((1 - clamp((sp - .6) / .3, 0, 1)) * 40).toFixed(1)}px)`;
+    fades.forEach(f => f.style.opacity = sp > .002 ? (1 - clamp(sp * 6, 0, 1)).toFixed(3) : '');
+    const busy = t < introEnd || sp !== p || Math.abs(tmx - mx) > .001 || Math.abs(tmy - my) > .001;
+    if (busy && scrollY < len + innerHeight) kick();
+  };
+  const kick = () => { if (!queued) { queued = true; requestAnimationFrame(frame); } };
+  build(); frame(performance.now());
+  if (!REDUCE) { t0 = performance.now() + 120; kick();
+    addEventListener('scroll', kick, { passive: true });
+    if (matchMedia('(pointer: fine)').matches) cv.addEventListener('pointermove', e => { tmx = e.clientX / innerWidth - .5; tmy = e.clientY / innerHeight - .5; kick(); }); }
+  let rz = 0; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { build(); kick(); if (REDUCE) frame(performance.now()); }, 200); });
+})(coverSongs);
+
+/* ---------- A1 时长 ---------- */
 sect('Time', () => {
-$('#t-h').innerHTML = `<span>${fmt(totalMin / 60)}</span><span class="unit">Hours<span class="zh">小时</span></span>`;
+const H = totalMin / 60;
+$('#t-h').innerHTML = `${cnt(Math.round(H))}<span class="unit">Hours<span class="zh">小时</span></span>`;
 const y25 = LS.years.find(y => y[0] === Y - 1), y25min = y25 ? y25[2] / 60 : 0;
-const pace = totalMin / days.length * 365;
-const ypk0 = LS.years.length ? LS.years.reduce((a, b) => b[2] > a[2] ? b : a)[0] : null;
+const pace = totalMin / days.length * 365, perDay = totalMin / days.length;
 $('#t-say').innerHTML = `今年你听了 ${fmt(totalMin)} 分钟的音乐，相当于不吃不睡连续听 ${(totalMin / 1440).toFixed(1)} 天。` +
-  `<span class="dim">${y25 ? (pace > y25min ? `按这个速度，全年会超过 ${Y - 1} 年的 ${fmt(y25min / 60)} 小时。` : `比 ${Y - 1} 年的 ${fmt(y25min / 60)} 小时少${ypk0 === Y - 1 ? `——${Y - 1} 年是你听得最凶的一年` : ''}。`) : ''}</span>`;
-$('#t-kpi').innerHTML = `
-  <div>Per day<b class="xl tnum">${Math.floor(totalMin / days.length / 60)}:${pad2(Math.round(totalMin / days.length % 60))}</b><small>平均每天</small></div>
-  <div>Days<b class="xl tnum">${listened}/${days.length}</b><small>有听歌的天数</small></div>
-  <div>Streak<b class="xl tnum">${best}</b><small>最长连续听歌天数</small></div>
-  <div>Since ${Math.min(...LS.years.map(y => y[0]), Y)}<b class="xl tnum">${fmt(LS.total / 3600)}</b><small>注册以来总时长（小时）</small></div>`;
-HL.Time = [fmt(totalMin / 60), '小时', `听歌时长 · 平均每天 ${Math.floor(totalMin / days.length / 60)}:${pad2(Math.round(totalMin / days.length % 60))}`];
-const yrs = [...LS.years.map(y => [y[0], y[2] / 3600])].filter(y => y[0] < Y).concat([[Y, totalMin / 60]]).sort((a, b) => a[0] - b[0]);
-const ymax = Math.max(...yrs.map(y => y[1])), ypk = yrs.reduce((a, b) => b[1] > a[1] ? b : a)[0];
-$('#yrs').style.gridTemplateColumns = $('#yrs-x').style.gridTemplateColumns = `repeat(${yrs.length}, minmax(0, 1fr))`;
-$('#yrs').innerHTML = yrs.map(([y, h]) => `<div class="${y === Y ? 'cur' : ''} ${y === ypk ? 'pk' : ''}"><b class="tnum">${fmt(h)}</b><i style="height:${h / ymax * 150}px"></i></div>`).join('');
-$('#yrs-x').innerHTML = yrs.map(([y]) => `<span>${y}${y === Y ? ' *' : ''}</span>`).join('');
+  `<span class="dim">平均每天 ${Math.floor(perDay / 60)} 小时 ${Math.round(perDay % 60)} 分。${y25 ? (pace > y25min ? `按这个速度，全年会超过 ${Y - 1} 年。` : `比 ${Y - 1} 年的 ${fmt(y25min / 60)} 小时少一些。`) : ''}</span>`;
+$('#wave').innerHTML = allDays.map(d => { const v = vOf[d.toDateString()]; return v === undefined ? '<i class="fut" style="height:5%"></i>' : `<i style="height:${Math.max(1.5, Math.sqrt(v / vmax) * 100)}%"></i>`; }).join('');
+const dpm = MON.map((_, m) => new Date(Y, m + 1, 0).getDate());
+$('#tw-x').style.gridTemplateColumns = dpm.map(n => `${n}fr`).join(' ');
+$('#tw-x').innerHTML = MON.map(m => `<span>${m}</span>`).join('');
 });
 
-/* ---------- 02 年历 ---------- */
+/* ---------- A2 年历 ---------- */
 sect('Calendar', () => {
 const q = [...days.map(d => d.v)].filter(v => v > 0).sort((a, b) => a - b), qa = p => q[Math.floor(p * (q.length - 1))];
 const lvl = v => v >= qa(.9) ? 1 : v >= qa(.65) ? .7 : v >= qa(.35) ? .45 : .22;
 const lead = (allDays[0].getDay() + 6) % 7;                  // 周一开头
 const marks = new Set(topDays.slice(0, 2).map(d => d.t.toDateString()));
-$('#cal').innerHTML = '<i class="lead"></i>'.repeat(lead) + allDays.map(d => { const v = vOf[d.toDateString()];
-  if (v === undefined) return '<i class="fut"></i>';
-  return v === 0 ? `<i class="z" data-d="${+d}" data-v="0"></i>` : `<i class="${marks.has(d.toDateString()) ? 'mk' : ''}" style="--o:${lvl(v)}" data-d="${+d}" data-v="${v}"></i>`; }).join('');
+const dl = k => `--dl:${((Math.floor(k / 7) + (k % 7) * 2) * 13)}ms`;   // 沿对角线依次亮起
+$('#cal').innerHTML = '<i class="lead"></i>'.repeat(lead) + allDays.map((d, j) => { const v = vOf[d.toDateString()], k = lead + j;
+  if (v === undefined) return `<i class="fut" style="${dl(k)}"></i>`;
+  return v === 0 ? `<i class="z" style="${dl(k)}" data-d="${+d}" data-v="0"></i>` : `<i class="${marks.has(d.toDateString()) ? 'mk' : ''}" style="--o:${lvl(v)};${dl(k)}" data-d="${+d}" data-v="${v}"></i>`; }).join('');
 const weeks = Math.ceil((lead + allDays.length) / 7);
 $('#cal').style.gridTemplateColumns = $('#cal-x').style.gridTemplateColumns = `repeat(${weeks}, minmax(0, 1fr))`;
 let lastM = -1; $('#cal-x').innerHTML = Array.from({ length: weeks }, (_, w) => { const d = allDays[Math.min(allDays.length - 1, w * 7 - lead + 6)]; const show = d.getMonth() !== lastM; lastM = d.getMonth(); return `<span>${show ? MON[d.getMonth()] : ''}</span>`; }).join('');
-$('#legend').innerHTML = `Less ${[.22, .45, .7, 1].map(o => `<i style="background:rgba(255,255,255,${o})"></i>`).join('')} More &nbsp;·&nbsp; 空心 = 那天没有听歌 &nbsp;·&nbsp; 外框 = 听得最久的两天`;
+$('#legend').innerHTML = `Less ${[.22, .45, .7, 1].map(o => `<i style="opacity:${o}"></i>`).join('')} More`;
 const zeros = days.filter(d => d.v === 0);
 const bestStart = new Date(bestEnd.getFullYear(), bestEnd.getMonth(), bestEnd.getDate() - best + 1);
-$('#duo').innerHTML = topDays.slice(0, 2).map((d, i) => { const hrs = Math.min(24, Math.round(d.v / 60));
-  return `<div><span class="cap">${i ? 'Runner-up' : 'The longest day'} · ${['最长的一天', '第二长的一天'][i]}</span>
-    <div class="d xl tnum">${d.t.getMonth() + 1}.${d.t.getDate()}</div>
-    <p class="say" style="font-size:22px">${hm(d.v)}<span class="dim"> — 一天 24 小时里的 ${Math.round(d.v / 14.4)}%</span></p>
-    <div class="bar24">${Array.from({ length: 24 }, (_, h) => `<i class="${h < hrs ? 'on' : ''}"></i>`).join('')}</div></div>`; }).join('');
-// 悬停或点一天，显示那天的日期和时长
+$('#cal-h').innerHTML = `${cnt(best)}<span class="unit">Days<span class="zh">天没断过</span></span>`;
+$('#cal-say').innerHTML = `从 ${md(bestStart)}到 ${md(bestEnd)}，你连续 ${best} 天没有一天不听歌。` +
+  `<span class="dim">${best >= 170 ? '整整半年。' : best >= 90 ? '整整一季。' : ''}听得最久的一天是 ${md(topDays[0].t)}，${hm(topDays[0].v)}。${zeros.length ? `今年一共只空了 ${zeros.length} 天。` : ''}</span>`;
 const WK = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
 const read = e => { const c = e.target.closest('#cal i[data-d]'); if (!c) return; const d = new Date(+c.dataset.d), v = +c.dataset.v;
   $('#cal-read').innerHTML = `<b>${d.getMonth() + 1} 月 ${d.getDate()} 日 · ${WK[d.getDay()]}</b> &nbsp; ${v ? hm(v) : '没有听歌'}${marks.has(d.toDateString()) ? ' · 今年最长的两天之一' : ''}`;
   $('#cal').querySelectorAll('.cur').forEach(x => x.classList.remove('cur')); c.classList.add('cur'); };
 if (matchMedia('(hover: none)').matches) $('#cal-read').textContent = 'Tap a day · 点任意一天，看那天听了多久';
 $('#cal').addEventListener('pointerover', read); $('#cal').addEventListener('click', read);
-HL.Calendar = [`${best}`, '天', `最长连续听歌 · 最长的一天是 ${topDays[0].t.getMonth() + 1}.${topDays[0].t.getDate()}`];
-$('#cal-say').innerHTML = `从 ${md(bestStart)}到 ${md(bestEnd)}，你连续 <b>${best}</b> 天没有一天不听歌。` +
-  `<span class="dim">${best >= 170 ? '整整半年。' : best >= 90 ? '整整一季。' : ''}${zeros.length ? `今年一共空了 ${zeros.length} 天，第一次是 ${md(zeros[0].t)}。` : '今年到现在，你一天都没有落下。'}</span>`;
 });
 
-/* ---------- 03 深夜与最长的一天 ---------- */
+/* ---------- A3 深夜 ---------- */
 sect('Late', () => {
 if (!latest) throw new Error('no lateSleep');
-const lt = dt(latest.t);
-$('#late-t').textContent = `${pad2(lt.getHours())}:${pad2(lt.getMinutes())}`;
-HL.Late = [`${pad2(lt.getHours())}:${pad2(lt.getMinutes())}`, '', `最晚的一次 · ${lt.getMonth() + 1} 月 ${lt.getDate()} 日`];
+const lt = dt(latest.t), hhmm = t => `${pad2(dt(t).getHours())}:${pad2(dt(t).getMinutes())}`;
+$('#late-t').innerHTML = REDUCE ? hhmm(latest.t) : odo(hhmm(latest.t));
+$('#late-t').setAttribute('aria-label', hhmm(latest.t));
 const sameDay = topDays.find(d => d.t.toDateString() === new Date(lt.getFullYear(), lt.getMonth(), lt.getDate()).toDateString());
 $('#late-say').innerHTML = `今年最晚的一次，是 ${md(latest.t)}${lt.getHours() < 6 ? '凌晨' : '夜里'} ${lt.getHours()}:${pad2(lt.getMinutes())}，你还在听歌。` +
   `<span class="dim">${sameDay ? `那一天你一共听了 ${hm(sameDay.v)}。` : ''}${latest.m.topSong ? `那个月，你把《${latest.m.topSong.n}》放了 ${latest.m.topSong.pc} 遍。` : ''}</span>`;
-$('#nights').innerHTML = late.map(x => { const d = dt(x.t); return `<div class="${x === latest ? 'late' : ''}">${MON[x.i]}<b class="xl tnum">${pad2(d.getHours())}:${pad2(d.getMinutes())}</b>
-  ${x.m.topSong ? art(x.m.topSong.pic, 160, tip(x.m.topSong)) : ''}</div>`; }).join('');
-
+// 每个月最晚的一次：从晚上九点拉到那一刻
+const A0 = 21, A1 = 31, W = l => clamp((l - A0) / (A1 - A0), 0, 1);
+$('#lates').innerHTML = late.map((x, k) => `<div class="lr ${x === latest ? 'on' : ''}" style="--w:${W(lateness(x.t)).toFixed(4)};--i:${k}"><span class="cap">${MON[x.i]}</span><div class="tr"><i></i><u></u><b class="cap tnum">${hhmm(x.t)}</b></div></div>`).join('') +
+  `<div class="late-x cap tnum">${[22, 24, 26, 28, 30].map(h => `<span style="left:${(W(h) * 100).toFixed(2)}%">${pad2(h % 24)}:00</span>`).join('')}</div>`;
 });
 
-/* ---------- 04 一天之中 ---------- */
+/* ---------- A4 一天之中 ---------- */
 sect('Day', () => {
-const PN = { early_morning: ['清晨', 'Early'], morning: ['上午', 'Morning'], noon: ['中午', 'Noon'], afternoon: ['下午', 'Afternoon'], night: ['晚上', 'Evening'], deep_night: ['深夜', 'Late night'] };
+const PN = { early_morning: '清晨', morning: '上午', noon: '中午', afternoon: '下午', night: '晚上', deep_night: '深夜' };
 const per = {}; MS.forEach(m => (m.periods || []).forEach(([k, v]) => per[k] = (per[k] || 0) + v));
-const psum = Object.values(per).reduce((a, b) => a + b, 0);
 const order = ['early_morning', 'morning', 'noon', 'afternoon', 'night', 'deep_night'];
 order.forEach(k => per[k] = per[k] || 0);
-const ppk = order.reduce((a, b) => per[b] > per[a] ? b : a);
-$('#dstrip').innerHTML = order.map(k => `<div class="${k === ppk ? 'pk' : ''}" style="flex:${Math.max(per[k], psum * .085)}">
-  <span class="cap">${PN[k][1]}<br><span class="zh">${PN[k][0]}</span></span><b class="xl tnum">${Math.round(per[k] / psum * 100)}%</b></div>`).join('');
-HL.Day = [`${Math.round(per[ppk] / psum * 100)}%`, '', `最常在${PN[ppk][0]}听歌`];
-$('#dp-say').innerHTML = `你最常在<b>${PN[ppk][0]}</b>听歌，占了全天的 ${Math.round(per[ppk] / psum * 100)}%。` +
+const psum = order.reduce((a, k) => a + per[k], 0); if (!psum) throw new Error('no periods');
+const ppk = order.reduce((a, b) => per[b] > per[a] ? b : a), pc = k => Math.round(per[k] / psum * 100);
+const C = 2 * Math.PI * 47; let acc = 0;
+const arcs = order.map(k => { const f = per[k] / psum, o = { k, f, f0: acc }; acc += f; return o; });
+$('#dwrap').innerHTML = `<div class="dd"><span class="spin vinyl-face"></span><span class="sheen"></span><span class="dlbl"><span class="cap">Peak</span><b>${PN[ppk]}</b><span class="cap tnum">${pc(ppk)}%</span></span></div>
+  <svg class="dn" viewBox="0 0 100 100" aria-hidden="true">${arcs.map((a, i) => `<circle cx="50" cy="50" r="47" class="${a.k === ppk ? 'pk' : ''}" style="--i:${i}" data-da="${Math.max(.01, a.f * C - .9).toFixed(2)} ${C.toFixed(2)}" stroke-dasharray="${REDUCE ? `${Math.max(.01, a.f * C - .9).toFixed(2)} ${C.toFixed(2)}` : `0 ${C.toFixed(2)}`}" stroke-dashoffset="${(-a.f0 * C).toFixed(2)}" transform="rotate(-90 50 50)"/>`).join('')}</svg>
+  ${arcs.map((a, i) => { const m = (a.f0 + a.f / 2) * Math.PI * 2 - Math.PI / 2, R = 60; return `<span class="dl cap ${a.k === ppk ? 'pk' : ''}" style="--i:${i};left:${(50 + Math.cos(m) * R).toFixed(2)}%;top:${(50 + Math.sin(m) * R).toFixed(2)}%">${PN[a.k]}<b class="tnum">${pc(a.k)}%</b></span>`; }).join('')}`;
+$('#dp-say').innerHTML = `你最常在${PN[ppk]}听歌，占了全天的 ${pc(ppk)}%。` +
   `<span class="dim">${per.deep_night > 600 ? `深夜也不少：今年有 ${fmt(per.deep_night / 60)} 个小时，是在别人睡着之后听的。` : '深夜很少听歌，作息不错。'}</span>`;
 });
 
-/* ---------- 05 每月 ---------- */
+/* ---------- A5 每月 ---------- */
 sect('Months', () => {
-const mmax = Math.max(...MS.map(m => m.min));
 const allM = Array.from({ length: 12 }, (_, i) => MS[i] || null);
 const dmax = Math.max(...days.map(d => d.v));
 const ridgePath = (vals, partial) => { const pts = vals.map((v, i) => [(i + .5) / 31 * 100, 100 - Math.sqrt(v / dmax) * 92]);
@@ -538,17 +618,14 @@ const ridgePath = (vals, partial) => { const pts = vals.map((v, i) => [(i + .5) 
   return { line: partial ? d : d + ` L${lx},100 L100,100`, fill: d + ` L${lx},100 Z` }; };
 const mpkI = MS.indexOf(MS.reduce((a, b) => b.min > a.min ? b : a));
 $('#ridge').innerHTML = allM.map((m, i) => { const vals = m ? days.filter(d => d.t.getMonth() === i).map(d => d.v) : [], p = ridgePath(vals, m && i === now.getMonth());
-  return `<div class="r cap ${i === mpkI ? 'pk' : ''} ${m ? '' : 'fut'}"><span>${MON[i]}</span><div class="w"><svg viewBox="0 0 100 100" preserveAspectRatio="none">
-    ${p.fill ? `<path class="fill" d="${p.fill}"/>` : ''}<path class="line" d="${p.line}"/></svg></div><span class="tnum">${m ? fmt(m.min / 60) + 'h' : '—'}</span></div>`; }).join('') +
-  `<div class="ridge-x cap"><span></span><div><span>Day 1</span><span>10</span><span>20</span><span>31</span></div><span>Hours</span></div>`;
-$('#mtop').innerHTML = allM.map((m, i) => `<div ${m && m.topSong ? noteAttr('song', m.topSong.id) : ''}>${MON[i]}${m && m.topSong ? `${art(m.topSong.pic, 200, tip(m.topSong))}<p class="t">${m.topSong.n}</p><p class="p tnum">${m.topSong.pc}×</p>` : ''}</div>`).join('');
+  return `<div class="r cap ${i === mpkI ? 'pk' : ''} ${m ? '' : 'fut'}"><span>${MON[i]}</span><div class="w"><svg viewBox="0 0 100 100" preserveAspectRatio="none" style="--i:${i}">
+    ${p.fill ? `<path class="fill" d="${p.fill}"/>` : ''}<path class="line" d="${p.line}"/></svg></div><span class="tnum">${m ? fmt(m.min / 60) + 'h' : '—'}</span></div>`; }).join('');
+$('#mtop').innerHTML = allM.map((m, i) => `<div ${m && m.topSong ? noteAttr('song', m.topSong.id) : ''}>${MON[i]}${m && m.topSong ? `<span class="cw">${art(m.topSong.pic, 200, tip(m.topSong))}<span class="t">${m.topSong.n} · ${m.topSong.pc}×</span></span>` : ''}</div>`).join('');
 const mpk = MS.reduce((a, b) => b.min > a.min ? b : a), mlow = (LS.months.filter(m => m.min > 0).length ? LS.months.filter(m => m.min > 0) : LS.months).reduce((a, b) => b.min < a.min ? b : a);
-HL.Months = [`${dt(mpk.start + 864e5).getMonth() + 1} 月`, '', `听得最多的月份 · ${fmt(mpk.min / 60)} 小时`];
-$('#mo-say').innerHTML = `${dt(mpk.start + 864e5).getMonth() + 1} 月听得最多，${fmt(mpk.min / 60)} 小时；${dt(mlow.start + 864e5).getMonth() + 1} 月最少，${fmt(mlow.min / 60)} 小时。` +
-  `<span class="dim">每一条线是一个月，每个起伏是一天。最下面是每个月循环最多的歌。</span>`;
+$('#mo-say').innerHTML = `${dt(mpk.start + 864e5).getMonth() + 1} 月听得最多，${fmt(mpk.min / 60)} 小时；<span class="dim">${dt(mlow.start + 864e5).getMonth() + 1} 月最少，${fmt(mlow.min / 60)} 小时。</span>`;
 });
 
-/* ---------- 06 年度之歌 ---------- */
+/* ---------- B1 年度之歌 ---------- */
 sect('Song', () => {
 const SP = {};   // 把每月 Top1 + Top2–4 的播放次数加起来
 LS.months.forEach(m => { if (!m.topSong) return; const t = m.topSong;
@@ -556,21 +633,21 @@ LS.months.forEach(m => { if (!m.topSong) return; const t = m.topSong;
     const k = n + '|' + pic; SP[k] = SP[k] || { n, pic, pc: 0, a, months: [], full }; SP[k].pc += pc || 0; SP[k].months.push(MON[LS.months.indexOf(m)]); if (full) SP[k].full = full; if (a) SP[k].a = a; }); });
 const songs = Object.values(SP).sort((a, b) => b.pc - a.pc), S1 = songs[0];
 if (!S1) throw new Error('no top songs'); recPic = S1.pic;
-HL.Song = [`${S1.pc}`, '次', `年度之歌《${S1.n}》`]; CARD.song = S1;
+CARD.song = S1;
 const first = S1.full?.items.find(x => x[0] === '第一次听');
 const likedS1 = D.liked.find(s => s.n === S1.n);
 const allTimePc = (D.allTime.find(s => s.n === S1.n) || {}).pc;
-$('#sot').innerHTML = `<div class="sot"><div class="sleeve"><div class="vinyl"><span class="spin vinyl-face"><span class="lbl" style="background-image:url('${img(S1.pic, 300)}')"></span></span><span class="sheen"></span></div>${art(S1.pic, 900)}</div>
+$('#sot').innerHTML = `<div class="sot rv"><div class="sleeve"><div class="vinyl"><span class="spin vinyl-face"><span class="lbl" style="background-image:url('${img(S1.pic, 300)}')"></span></span><span class="sheen"></span></div>${art(S1.pic, 900)}</div>
   <div class="info"><span class="cap">Song of ${Y}</span><h3>${S1.n}</h3><p class="cap" style="opacity:.7">${(S1.a || []).join(' / ')}</p>
-    <div class="pc xl tnum">${S1.pc}</div><span class="cap">plays in ${S1.months.join(', ')}</span>
+    <div class="pc xl tnum">${cnt(S1.pc)}</div><span class="cap">plays in ${S1.months.join(', ')}</span>
     <p class="why">${S1.months.length === 1 ? `光是 ${MZH(S1.months[0])}一个月，你就把它放了 ${S1.pc} 遍${allTimePc ? `——它全部 ${allTimePc} 次播放里的 ${Math.round(S1.pc / allTimePc * 100)}%` : ''}。` : `今年你把它放了至少 ${S1.pc} 遍。`}
-    ${first ? `你第一次听它，是 ${first[1]}，一个${first[2]}。` : ''}${likedS1 && dt(likedS1.at).getFullYear() === Y ? `直到 ${md(likedS1.at)}，你才给它点了红心。` : ''}</p>
+    ${first ? `你第一次听它，是 ${first[1]}，一个${first[2]}。` : ''}${likedS1 && dt(likedS1.at).getFullYear() === Y ? `直到 ${md(likedS1.at)}，你才把它加进了喜欢。` : ''}</p>
     ${window.Liner && S1.full && Liner.has('song', S1.full.id) ? `<a class="go-note cap" data-note="song:${S1.full.id}" href="#">Liner notes · 唱片内页 →</a>` : ''}</div></div>
-  <div class="runners">${songs.slice(1, 5).map((s, i) => `<div ${noteAttr('song', (s.full && s.full.id) || ([...D.allTime, ...D.liked, ...D.week].find(x => x.n === s.n && x.pic === s.pic) || {}).id)}>${art(s.pic, 300)}<p class="t">${s.n}</p><p class="p cap">No. ${i + 2} · ${s.pc} plays · ${s.months.join(' ')}</p></div>`).join('')}</div>`;
+  <div class="runners">${songs.slice(1, 5).map((s, i) => `<div ${noteAttr('song', (s.full && s.full.id) || ([...D.allTime, ...D.liked, ...D.week].find(x => x.n === s.n && x.pic === s.pic) || {}).id)}>${art(s.pic, 300)}<p class="t">${s.n}</p><p class="p cap">No. ${i + 2} · ${s.pc} plays</p></div>`).join('')}</div>`;
 paint($('#sot-sec'), S1.pic);
 });
 
-/* ---------- 07 年度艺人 ---------- */
+/* ---------- B2 年度艺人 ---------- */
 sect('Artist', () => {
 const AP = {};
 LS.months.forEach((m, i) => { if (!m.topArtist) return; const t = m.topArtist;
@@ -578,86 +655,87 @@ LS.months.forEach((m, i) => { if (!m.topArtist) return; const t = m.topArtist;
   add(t.n, t.pic, t.pc, true); (t.more || []).forEach(x => /次收听/.test(x[2]) && add(x[0], x[1], parseInt(x[2]), false)); });
 const arts = Object.values(AP).sort((a, b) => b.tops.length - a.tops.length || b.pc - a.pc), A1 = arts[0];
 if (!A1) throw new Error('no artists');
-HL.Artist = [`${A1.tops.length}`, '个月', `年度艺人 ${A1.n} · 月度歌手`]; CARD.artist = A1;
+CARD.artist = A1;
 const mins1 = LS.months.filter(m => m.topArtist?.n === A1.n).reduce((s, m) => s + (parseInt((m.topArtist.items[1] || [])[1]) || 0), 0);
-$('#art').innerHTML = `<div class="ahero">${art(A1.pic, 600)}<div class="info"><span class="cap">Artist of ${Y}</span><h3>${A1.n}</h3>
-  <p class="say" style="margin-top:24px">${A1.tops.length} 个月的月度歌手。<span class="dim">${A1.tops.map(MZH).join('、')}${mins1 ? `——光是这几个月就听了 ${fmt(mins1 / 60)} 个小时` : ''}，至少 ${A1.pc} 次。</span></p>
+const ring = `Artist of the year · ${Y} · ${A1.n} · `.repeat(2);
+$('#art').innerHTML = `<div class="ahero"><div class="ap rv"><svg viewBox="0 0 200 200" aria-hidden="true"><defs><path id="rp" d="M100,100 m-94,0 a94,94 0 1,1 188,0 a94,94 0 1,1 -188,0"/></defs><text><textPath href="#rp" textLength="588" lengthAdjust="spacing">${ring}</textPath></text></svg>${art(A1.pic, 600)}</div>
+  <div class="info"><span class="cap">Artist of ${Y}</span><h3>${A1.n}</h3>
+  <p class="say" style="margin-top:24px">${A1.tops.length} 个月的月度歌手。<span class="dim">${A1.tops.map(MZH).join('、')}${mins1 ? `，光是这几个月就听了 ${fmt(mins1 / 60)} 个小时` : ''}。</span></p>
   ${window.Liner && Liner.has('artist', A1.n) ? `<a class="go-note cap" data-note="artist:${A1.n}" href="#">Liner notes · 唱片内页 →</a>` : ''}</div></div>
-  <p class="cap" style="margin-top:72px;border-top:1px solid currentColor;padding-top:12px">Artist of the month · 每月最常听的艺人</p>
-  <div class="mart">${LS.months.map((m, i) => m.topArtist ? `<div class="${m.topArtist.n === A1.n ? 'hl' : ''}" ${noteAttr('artist', m.topArtist.n)}>${art(m.topArtist.pic, 200)}<p class="n">${m.topArtist.n}</p><p class="m cap">${MON[i]} · ${m.topArtist.pc}×</p></div>` : '').join('')}</div>`;
+  <p class="cap sub-cap">Artist of the month · 每月最常听的艺人</p>
+  <div class="mart">${LS.months.map((m, i) => m.topArtist ? `<div class="${m.topArtist.n === A1.n ? 'hl' : ''}" ${noteAttr('artist', m.topArtist.n)}>${art(m.topArtist.pic, 200)}<p class="n">${m.topArtist.n}</p><p class="m cap">${MON[i]}</p></div>` : '').join('')}</div>`;
 paint($('#art-sec'), A1.pic);
 });
 
-/* ---------- 08 口味 ---------- */
+/* ---------- B3 口味 ---------- */
 sect('Taste', () => {
 const agg = (key, fn) => { const o = {}; LS.months.forEach(m => (m[key] && fn(m[key]) || []).forEach(([k, v]) => o[k] = (o[k] || 0) + v)); return Object.entries(o).sort((a, b) => b[1] - a[1]); };
 const langs = agg('lang', l => l.map(x => [x[0], x[2]]));
 const genres = agg('genre', g => g.secs);
 const eras = agg('age', a => a.secs.map(x => [x[0] + 's', x[1]]));
-const blk = (title, rows, unit) => { const s = rows.reduce((a, b) => a + b[1], 0);
-  return `<div class="blk"><span class="cap">${title}</span><div class="stack">${rows.map(r => `<i style="flex:${r[1]}"></i>`).join('')}</div>
-    <ul>${rows.slice(0, 4).map(r => `<li><span>${r[0]}</span><b class="tnum">${Math.round(r[1] / s * 100)}%</b></li>`).join('')}</ul></div>`; };
+const blk = (title, rows) => { if (!rows.length) return ''; const s = rows.reduce((a, b) => a + b[1], 0), p = r => Math.round(r[1] / s * 100);
+  return `<div class="blk"><span class="cap">${title}</span><b class="xl tnum pct">${cnt(p(rows[0]))}<small>%</small></b><p class="top1">${rows[0][0]}</p>
+    <div class="stack">${rows.slice(0, 8).map((r, i) => `<i style="flex:${r[1]};--i:${i}"></i>`).join('')}</div>
+    <p class="rest">${rows.slice(1, 3).map(r => `${r[0]} ${p(r)}%`).join(' · ')}</p></div>`; };
 $('#taste').innerHTML = blk('Language · 语言', langs) + blk('Genre · 曲风', genres) + blk('Era · 发行年代', eras);
+if (!langs.length) throw new Error('no taste');
 const ls = langs.reduce((a, b) => a + b[1], 0), canto = langs.find(l => l[0] === '粤语');
 const cantoHi = LS.months.map((m, i) => (m.lang || []).find(x => x[0] === '粤语' && x[1] >= 28) ? (i + 1) + ' 月' : null).filter(Boolean);
 const olds = LS.months.map(m => m.age?.oldest).filter(Boolean).sort((a, b) => a.y - b.y)[0];
-HL.Taste = [`${Math.round(langs[0][1] / ls * 100)}%`, '', `${langs[0][0]}${eras.length ? ` · 最常听 ${eras[0][0]}` : ''}`];
 $('#ta-say').innerHTML = `${langs[0][0]}占 ${Math.round(langs[0][1] / ls * 100)}%。<span class="dim">${canto && langs[0][0] !== '粤语' ? `粤语有 ${Math.round(canto[1] / ls * 100)}%${cantoHi.length ? `——${cantoHi.join('和 ')}，粤语一度占到三成` : ''}。` : ''}${eras.length ? `最常听的是 ${eras[0][0]} 的歌。` : ''}</span>`;
 if (!olds) $('#oldest').remove(); else $('#oldest').innerHTML = `${art(olds.pic, 240)}<div><span class="cap">Oldest song you played · 今年听过最老的歌</span>
-  <p class="say" style="margin-top:8px">${olds.n}<span class="dim"> — ${olds.y} 年。比你听它的这一年早了 ${Y - olds.y} 年。</span></p></div>`;
+  <p class="say" style="margin-top:8px">${olds.n}<span class="dim"> — ${olds.y} 年，比今年早了 ${Y - olds.y} 年。</span></p></div>`;
 });
 
-/* ---------- 09 红心 ---------- */
+/* ---------- B4 喜欢 ---------- */
 sect('Likes', () => {
 if (!N) throw new Error('no likes this year');
 const M = Array.from({ length: 12 }, () => []); L.forEach(s => M[dt(s.at).getMonth()].push(s));
-$('#months').innerHTML = M.map((list, i) => `<div class="m ${i > now.getMonth() ? 'fut' : ''}">${list.map(s => `<img src="${img(s.pic, 120)}" alt="" ${tip(s)} loading="lazy">`).join('')}</div>`).join('');
+$('#months').innerHTML = M.map((list, i) => `<div class="m ${i > now.getMonth() ? 'fut' : ''}">${list.map((s, j) => `<img src="${img(s.pic, 120)}" alt="" ${tip(s)} loading="lazy" style="--m:${i};--j:${j}">`).join('')}</div>`).join('');
 $('#months-x').innerHTML = M.map((l, i) => `<span>${MON[i]}<b class="xl tnum">${i > now.getMonth() ? '—' : l.length}</b></span>`).join('');
 const likedPlays = LS.months.map(m => +(sec(m, 'maxPlayChannel') || [0, 0, 0])[2]).reduce((a, b) => a + b, 0);
-HL.Likes = [`${N}`, '颗', '今年新点的红心'];
-$('#lk-say').innerHTML = `今年点了 ${N} 颗新的红心。<span class="dim">你的听歌时间里，有 ${Math.round(likedPlays / 60 / totalMin * 100)}% 是在“我喜欢的音乐”里度过的。每一格是一张唱片。</span>`;
-// 小注：同名的歌、收得最多的那天
+$('#lk-say').innerHTML = `今年你喜欢了 ${N} 首新歌。${likedPlays ? `<span class="dim">你的听歌时间里，有 ${Math.round(likedPlays / 60 / totalMin * 100)}% 是在“我喜欢的音乐”里度过的。</span>` : ''}`;
+// 小注：同名的歌、喜欢得最多的那天
 const norm = n => n.replace(/[（(].*?[)）]/g, '').trim(), G = {}; L.forEach(s => (G[norm(s.n)] = G[norm(s.n)] || []).push(s));
 const rep = Object.entries(G).filter(([, v]) => v.length > 1).sort((a, b) => b[1].length - a[1].length)[0];
 const byDay = {}; L.forEach(s => (byDay[dt(s.at).toDateString()] = byDay[dt(s.at).toDateString()] || []).push(s));
 const bd = Object.values(byDay).sort((a, b) => b.length - a.length || a[0].at - b[0].at).slice(0, 2).sort((a, b) => a[0].at - b[0].at);
-const tag = l => l.filter(s => /Symphony|Concerto|Op\.|Sonata/i.test(s.n)).length >= l.length / 2 ? '一个古典乐的下午' : '那天收下的';
+const tag = l => l.filter(s => /Symphony|Concerto|Op\.|Sonata/i.test(s.n)).length >= l.length / 2 ? '一个古典乐的下午' : '那天喜欢上的';
 $('#notes').innerHTML = (rep ? `<div class="note"><span class="cap">Same title · 同名</span><h4 class="xl">×${rep[1].length}</h4>
   <div class="quad">${rep[1].slice(0, 4).map(s => art(s.pic, 200, tip(s))).join('')}</div>
-  <p>你收藏了 ${rep[1].length} 首都叫《${rep[0]}》的歌，来自${rep[1].map(s => s.a[0]).join('、')}。</p></div>` : '') +
-  bd.filter(l => l.length > 2).map(l => `<div class="note"><span class="cap">One day · 一天 ${l.length} 颗红心</span><h4 class="xl tnum">${dt(l[0].at).getMonth() + 1}.${dt(l[0].at).getDate()}</h4>
+  <p>你喜欢了 ${rep[1].length} 首都叫《${rep[0]}》的歌，来自${rep[1].map(s => s.a[0]).join('、')}。</p></div>` : '') +
+  bd.filter(l => l.length > 2).map(l => `<div class="note"><span class="cap">One day · 一天喜欢了 ${l.length} 首</span><h4 class="xl tnum">${dt(l[0].at).getMonth() + 1}.${dt(l[0].at).getDate()}</h4>
   <div class="quad">${l.slice(0, 4).map(s => art(s.pic, 200, tip(s))).join('')}</div><p>${tag(l)}：${l.map(s => '《' + s.n.replace(/:.*$/, '').replace(/,\s*Op\..*$/, '').replace(/\s*\(.*?\)\s*$/, '') + '》').join('')}</p></div>`).join('');
 });
 
-/* ---------- 10 此刻 ---------- */
+/* ---------- B5 此刻 ---------- */
 sect('Now', () => {
 const wc = {}; D.week.forEach(s => s.a.forEach(a => wc[a] = (wc[a] || 0) + 1));
 if (!D.week.length || !LS.nov) throw new Error('no week');
 const [wa, wn] = Object.entries(wc).sort((a, b) => b[1] - a[1])[0];
-HL.Now = [`${curStreak}`, '天', `当前连续听歌 · 本月 ${fmt(LS.nov.min / 60)} 小时`];
-$('#n-say').innerHTML = `写到这里是 ${now.getMonth() + 1} 月 ${now.getDate()} 日。<span class="dim">这个月你已经听了 ${fmt(LS.nov.min / 60)} 小时，又连续听了 ${curStreak} 天。最近七天，${wa}出现了 ${wn} 次（亮着的那些）。</span>`;
-$('#n-kpi').innerHTML = `<div>${['January','February','March','April','May','June','July','August','September','October','November','December'][now.getMonth()]}<b class="xl tnum">${fmt(LS.nov.min / 60)}h</b><small>本月至今</small></div>
-  <div>Streak<b class="xl tnum">${curStreak}</b><small>当前连续听歌天数</small></div>
-  <div><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>&nbsp; On repeat<b class="xl tnum">${D.week[0].pc || ''}×</b><small>《${D.week[0].n}》本周</small></div>
-  <div>Left<b class="xl tnum">${Math.round((new Date(Y, 11, 31) - now) / 864e5)}</b><small>今年还剩的天数</small></div>`;
-$('#now').innerHTML = D.week.slice(0, 50).map(s => `<img class="art ${s.a.includes(wa) ? '' : 'dim'}" src="${img(s.pic, 160)}" alt="" ${tip(s)} loading="lazy">`).join('');
+$('#n-h').innerHTML = `${cnt(Math.round(LS.nov.min / 60))}<span class="unit">Hours<span class="zh">${now.getMonth() + 1} 月至今</span></span>`;
+$('#n-say').innerHTML = `写到这里是 ${now.getMonth() + 1} 月 ${now.getDate()} 日，你又连续听了 ${curStreak} 天。<span class="dim">最近七天，${wa}出现了 ${wn} 次——亮着的那些都是。</span>`;
+$('#now').innerHTML = D.week.slice(0, 50).map((s, i) => `<img class="art ${s.a.includes(wa) ? '' : 'dim'}" src="${img(s.pic, 160)}" alt="" ${tip(s)} loading="lazy" style="--i:${i}">`).join('');
 paint($('#now-sec'), D.week.find(s => s.a.includes(wa)).pic);
 });
 
 /* ---------- 封底 ---------- */
 sect('Tracklist', () => {
 if (!N) throw new Error('no likes this year');
-$('#b-h').textContent = `${N} Likes`;
+$('#b-h').innerHTML = `${cnt(N)} Liked`;
 const rt = L.reduce((t, x) => t + (x.dt || 0), 0), lps = Math.ceil(rt / (44 * 60));
-$('#b-rt').innerHTML = `Total time ${Math.floor(rt / 3600)}:${pad2(Math.floor(rt % 3600 / 60))}:${pad2(Math.round(rt % 60))}。<span class="dim">如果把今年的红心刻成黑胶，要 ${lps} 张 LP 才放得下。</span>`;
+$('#b-rt').innerHTML = `Total time ${Math.floor(rt / 3600)}:${pad2(Math.floor(rt % 3600 / 60))}:${pad2(Math.round(rt % 60))}。<span class="dim">如果把今年喜欢的歌刻成黑胶，要 ${lps} 张 LP 才放得下。</span>`;
 let html = '', lm = -1;
 L.forEach((s, i) => { const m = dt(s.at).getMonth();
-  if (m !== lm) { html += `<li class="mo cap">${['January','February','March','April','May','June','July','August','September','October','November','December'][m]}</li>`; lm = m; }
+  if (m !== lm) { html += `<li class="mo cap">${MONL[m]}</li>`; lm = m; }
   html += `<li><span class="cap tnum">${pad2(i + 1)}</span>${art(s.pic, 80)}<span class="t"><b>${s.n}</b><span>${s.a.join(' / ')} · ${pad2(m + 1)}.${pad2(dt(s.at).getDate())}</span></span><span class="tnum" style="text-align:right;opacity:.7">${mmss(s.dt)}</span></li>`; });
 $('#liner').innerHTML = html;
+const mb = $('#liner-more'), setMb = open => mb.textContent = open ? '收起 ↑' : `展开全部 ${N} 首 ↓`;
+setMb(false);
+mb.onclick = () => { const open = $('#liner').hidden; $('#liner').hidden = !open; mb.setAttribute('aria-expanded', open); setMb(open); };
 const left = Math.round((new Date(Y, 11, 31) - now) / 864e5);
 $('#e-big').innerHTML = left > 0 ? `<span>还剩 ${left} 天，</span><span>这一年还没听完。</span>` : `<span>${Y}，</span><span>收录完毕。</span>`;
-$('#e-small').innerHTML = `℗ ${Y} ${NICK} · ${CAT} · 由 ${fmt(totalMin / 60)} 小时的聆听录成。<br><br>数据来自网易云音乐，截至 ${now.getFullYear()}.${now.getMonth() + 1}.${now.getDate()}。听歌时长、年历、时段、深夜与每月主打来自网易云的月度听歌报告；年度之歌与年度艺人由每月前几名的播放次数累加得出，是下限而不是全量。<br><br><a href="../">回到 Listening →</a>`;
+$('#e-small').innerHTML = `℗ ${Y} ${NICK} · ${CAT}<br>截至 ${now.getFullYear()}.${now.getMonth() + 1}.${now.getDate()}<br><br><a href="../${window.MJ_LOCAL ? '?me' : ''}">回到 Listening →</a>`;
 });
 
 /* ---------- 年度卡片：在你自己的浏览器里画一张 1080×1350 的图，不上传 ---------- */
@@ -681,7 +759,7 @@ async function makeCard() {
   x.globalAlpha = 1; line(wy + 2);
   cap('每一根竖线是一天', P, wy + 34, 'left', .45);
   // 四个数字
-  const K = [['Hours', fmt(totalMin / 60)], ['Days', String(listened)], ['Streak', String(best)], ['Likes', String(N)]], cw = (W - 2 * P) / 4;
+  const K = [['Hours', fmt(totalMin / 60)], ['Days', String(listened)], ['Streak', String(best)], ['Liked', String(N)]], cw = (W - 2 * P) / 4;
   K.forEach(([k, v], i) => { cap(k, P + i * cw, 690); F(800, 112, true); x.fillText(v, P + i * cw - 3, 800); });
   line(840);
   // 年度之歌 + 年度艺人
@@ -713,30 +791,37 @@ document.addEventListener('click', async e => { const b = e.target.closest('[dat
   window.mjCount && mjCount('event/card', '生成年度卡片');
 });
 
-document.querySelectorAll('.say').forEach(clauses);
+document.querySelectorAll('.say').forEach(p => { clauses(p); p.querySelectorAll('.cl').forEach((c, k) => c.style.setProperty('--k', k)); });
 mountRecord(img(recPic, 120));
+
+/* ---------- 进入屏幕：句子逐段浮现、数字滚动、图表画出来 ---------- */
+const countUp = el => { const v = +el.dataset.count, dec = +el.dataset.dec || 0, t0 = performance.now(), dur = 1700 + Math.min(900, String(Math.round(v)).length * 150);
+  const f = n => dec ? n.toFixed(dec) : fmt(n);
+  const step = t => { const k = expo(clamp((t - t0) / dur, 0, 1)); el.textContent = f(v * k); if (k < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); };
+const enter = el => {
+  el.classList.add('in');
+  if (el.matches('.clock')) el.classList.add('go');
+  if (el.matches('.dwrap')) el.querySelectorAll('circle[data-da]').forEach(c => c.setAttribute('stroke-dasharray', c.dataset.da));
+  if (el.matches('[data-count]')) countUp(el);
+};
+const watch = [...document.querySelectorAll('.say, .rv, .cal, .clock, .lates, .dwrap, .ridge, .taste, .months, .now, [data-count]')];
+if (REDUCE) watch.forEach(el => { el.classList.add('in', 'go'); });
+else {
+  document.querySelectorAll('[data-count]').forEach(el => el.textContent = (+el.dataset.dec ? (0).toFixed(+el.dataset.dec) : '0'));
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { enter(e.target); io.unobserve(e.target); } }), { threshold: .2, rootMargin: '0px 0px -8% 0px' });
+  watch.forEach(el => io.observe(el));
+}
 
 /* ---------- 滚动：章节换色 + 进度 + 目录 ---------- */
 const secs = [...document.querySelectorAll('.ch')];
 // 有章节因为数据不全被拿掉时，重新编号，不让曲目号跳着走
 ['A', 'B'].forEach(side => secs.map(s => s.querySelector('.ch-h span')).filter(x => x && new RegExp(`^${side}\\d`).test(x.textContent)).forEach((x, i) => x.textContent = side + (i + 1)));
 { const B = secs.filter(s => /^B\d/.test(s.querySelector('.ch-h span').textContent));
-  if (!B.length) document.querySelector('.flip').remove(); else $('#flip-b').textContent = `B1 — B${B.length}`; if (B.length) $('#flip-bz').textContent = '翻面 · ' + B.map(s => ({ Song: '年度之歌', Artist: '年度艺人', Taste: '口味', Likes: '红心', Now: '此刻' })[s.dataset.t]).join('、'); }
+  if (!B.length) $('#flip').remove(); else { $('#flip-b').textContent = `B1 — B${B.length}`; $('#flip-bz').textContent = '翻面 · ' + B.map(s => ({ Song: '年度之歌', Artist: '年度艺人', Taste: '口味', Likes: '喜欢', Now: '此刻' })[s.dataset.t]).join('、'); } }
 if ($('#flip-a')) $('#flip-a').textContent = `A1 — A${secs.filter(s => /^A\d/.test(s.querySelector('.ch-h span').textContent)).length}`;
 const label = s => { const [no, nm] = [...s.querySelectorAll('.ch-h span')].map(x => x.textContent); return { no, en: nm.split(' · ')[0], zh: nm.split(' · ')[1] || '' }; };
 $('#toc').innerHTML = secs.map((s, i) => { const l = label(s); return `<a href="#" data-i="${i}" aria-label="${l.no} ${l.zh}"><span>${l.no === 'Tracklist' ? '' : l.no + ' '}${l.zh || l.en}</span></a>`; }).join('');
-
-// 封面后面的目录：像唱片封底的曲目表，每章一个要点数字
-{
-  const row = s => { const t = s.dataset.t, l = label(s), h = HL[t]; if (!h) return '';
-    return `<li><button data-go="${secs.indexOf(s)}"><span class="no cap">${l.no}</span><span class="nm"><b>${l.en}</b><small>${h[2]}</small></span><span class="lead"></span><span class="v"><b class="xl tnum">${h[0]}</b>${h[1] ? `<small>${h[1]}</small>` : ''}</span></button></li>`; };
-  $('#ct-a').innerHTML = secs.filter(s => /^A/.test(label(s).no)).map(row).join('');
-  $('#ct-b').innerHTML = secs.filter(s => /^B/.test(label(s).no)).map(row).join('');
-  $('#ct-cat').textContent = `${CAT} · ${now.getFullYear()}.${pad2(now.getMonth() + 1)}.${pad2(now.getDate())}`;
-  $('#contents').onclick = e => { const b = e.target.closest('[data-go]'); if (b) scrollTo({ top: secs[+b.dataset.go].offsetTop, behavior: 'smooth' }); };
-  ['#ct-a', '#ct-b'].forEach(id => { if (!$(id).innerHTML) $(id).parentElement.remove(); });
-}
-$('#toc').onclick = e => { const i = e.target.dataset.i; if (i !== undefined) { e.preventDefault(); scrollTo({ top: secs[i].offsetTop, behavior: 'smooth' }); } };
+$('#toc').onclick = e => { const a = e.target.closest('[data-i]'); if (a) { e.preventDefault(); scrollTo({ top: secs[+a.dataset.i].offsetTop, behavior: REDUCE ? 'auto' : 'smooth' }); } };
 function setBg() {
   const mid = innerHeight * .5;
   const ci = secs.findIndex(s => { const r = s.getBoundingClientRect(); return r.top <= mid && r.bottom > mid; }), cur = secs[ci];
@@ -746,9 +831,33 @@ function setBg() {
   const h = document.documentElement; $('#prog').style.width = (h.scrollTop / (h.scrollHeight - h.clientHeight) * 100) + '%';
 }
 document.body.style.transition = 'background-color .8s ease, color .8s ease';
-addEventListener('scroll', setBg, { passive: true }); setBg();
-const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && (e.target.classList.add('in'), io.unobserve(e.target))), { threshold: .06 });
-document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+// 跟着滚动走的几处：波形从左往右画、唱片翻面、大数字的视差
+const tw = $('#tw'), wave = $('#wave'), ph = $('#tw-ph'), flip = $('#flip'), disc = $('#flip-disc'), fwa = $('#fw-a'), fwb = $('#fw-b'), pars = [...document.querySelectorAll('[data-par]')];
+const lastDay = days.length ? days[days.length - 1].t : null;
+let raf = 0;
+const scrolly = () => {
+  raf = 0; setBg();
+  const vh = innerHeight;
+  if (tw && wave.isConnected) { const r = tw.getBoundingClientRect(); if (r.bottom > -50 && r.top < vh + 50) {
+    const p = REDUCE ? 1 : clamp((vh * .92 - r.top) / (vh * .55), 0, 1), di = Math.floor(p * (allDays.length - 1)), d = allDays[di];
+    wave.style.clipPath = `inset(-2px ${((1 - p) * 100).toFixed(2)}% 0 0)`;
+    ph.style.left = (p * 100).toFixed(2) + '%'; ph.style.opacity = p > 0 && p < 1 ? 1 : 0;
+    ph.firstChild.textContent = lastDay && d > lastDay ? 'Not yet' : `${MON[d.getMonth()]} ${d.getDate()}`; } }
+  if (flip && flip.isConnected && !REDUCE) { const r = flip.getBoundingClientRect(); if (r.bottom > 0 && r.top < vh) {
+    const p = clamp(-r.top / Math.max(1, r.height - vh), 0, 1), q = clamp((p - .12) / .7, 0, 1), f = q < .5 ? 4 * q * q * q : 1 - Math.pow(-2 * q + 2, 3) / 2;
+    disc.style.transform = `rotateY(${(f * 180).toFixed(2)}deg) rotateX(${(Math.sin(f * Math.PI) * 18).toFixed(2)}deg) scale(${(1 + Math.sin(f * Math.PI) * .12).toFixed(3)})`;
+    const k = clamp((f - .4) / .2, 0, 1);
+    fwa.style.opacity = (1 - k).toFixed(3); fwa.style.transform = `translateY(${(-k * 40).toFixed(1)}%)`;
+    fwb.style.opacity = k.toFixed(3); fwb.style.transform = `translateY(${((1 - k) * 40).toFixed(1)}%)`; } }
+  if (!REDUCE) pars.forEach(el => { const r = el.getBoundingClientRect(); if (r.bottom < -100 || r.top > vh + 100) return;
+    el.style.transform = `translate3d(0,${(((r.top + r.height / 2) / vh - .5) * -70).toFixed(1)}px,0)`; });
+};
+if (REDUCE && fwb) { fwa.style.opacity = 0; fwb.style.opacity = 1; disc.style.transform = 'rotateY(180deg)'; }
+else if (fwb) fwb.style.opacity = 0;
+addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(scrolly); }, { passive: true });
+addEventListener('resize', () => { if (!raf) raf = requestAnimationFrame(scrolly); });
+scrolly();
 </script>
 </body>
 </html>

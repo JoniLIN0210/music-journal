@@ -3,8 +3,8 @@
    - 全局平滑滚动：滚轮的每一下都被缓动成连续的滚动（只在电脑上，触屏保留系统自带的惯性）。
    - 一屏一个场景：场景固定在屏幕上，用一长段滚动距离来“播放”它，画面里只放这一件事。
    1. 平滑滚动。
-   3. mountTunnel：第三部分的时间隧道，滚动时穿过每一年的红心封面。
-   0. mountHero：首屏的封套和滑出来的黑胶。
+   3. mountTunnel：第三部分的时间隧道，滚动时穿过每一年喜欢上的歌。
+   0. mountHero：首屏的封面墙，从深处飞来，滚动时推进到第一名。
    2. mountCrate：唱片箱场景。滚轮一格翻一张；停下来，黑胶自己从封套里滑出来转。也可以拖动、点、用 ← →。
    系统开了“减少动态效果”时，平滑滚动关闭，场景直接停在最终状态。 */
 (() => {
@@ -56,40 +56,87 @@
   };
 
 
-  /* ---------- 0. 首屏：封套 + 滑出来的黑胶 ----------
-     入场：封套从右边滑进来，黑胶再从封套里滑出、慢慢转起来。
-     往下滚：黑胶转得更快、继续往外滑，整张唱片往上飘；鼠标移动时唱片轻轻偏转。 */
-  window.mountHero = ({ el, art, tilt, vinyl, spin, sleeve, main }) => {
-    if (REDUCE) { sleeve.style.opacity = 1; vinyl.style.transform = 'translateX(-44%)'; return; }
-    let t0 = 0, ang = 0, mx = 0, my = 0, tmx = 0, tmy = 0, sp = 0;
-    const narrow = () => innerWidth < 720;
+  /* ---------- 0. 首屏：封面墙 ----------
+     入场：几百张封面从很远的深处迎面飞来，旋转着落成一整面墙（按播放排名，越靠前离中心越近）。
+     往下滚：镜头朝墙推进，封面向四周炸开、带着不同的深度从身边掠过；大数字迎面放大穿过镜头；
+     最后正中间第一名的封面放大到铺满整屏。 */
+  window.mountHero = ({ el, pics, small, mid, big, onStart }) => {
+    const space = el.querySelector('.hx-space'), shade = el.querySelector('.hx-shade'), title = el.querySelector('.hx-title'),
+      focus = el.querySelector('.hx-focus'), hint = el.querySelector('.hx-hint');
+    const PERS = 1000;
+    const rnd = (i, k) => { const a = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return a - Math.floor(a); };
+    let items = [], els = [], S = 120, cell = 128, zEnd = 900;
+    const build = () => {
+      const W = innerWidth, H = innerHeight, narrow = W < 720;
+      S = narrow ? Math.max(64, W / 5.2) : clamp(W / 12, 96, 168); cell = S * 1.07;
+      let cols = Math.ceil(W / cell) + 3, rows = Math.ceil(H / cell) + 3; cols += 1 - cols % 2; rows += 1 - rows % 2;
+      const cells = [];
+      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { const x = (c - (cols - 1) / 2) * cell, y = (r - (rows - 1) / 2) * cell; cells.push({ x, y, d: Math.hypot(x, y * 1.15) }); }
+      cells.sort((a, b) => a.d - b.d);
+      items = cells.map((c, i) => ({ ...c, i, pic: pics[i % pics.length],
+        jz: i ? -900 + rnd(i, 3) * 1500 : 0,                       // 推进时每张封面各自的深度
+        z0: -2600 - rnd(i, 4) * 6000,                              // 入场时从多深的地方飞来
+        sp: (rnd(i, 5) - .5) * 1.2,                                // 入场时的旋转
+        delay: rnd(i, 6) * .75 + Math.min(1, c.d / Math.max(W, H)) * .55 }));
+      // 推进到第一名铺满整屏需要的镜头位置
+      const need = Math.max(W, H) / S * 1.04;
+      zEnd = PERS - PERS / need;
+      // 浏览器按元素本身的尺寸栅格化 3D 图层，放大后会糊：
+      // 正中间那张按“铺满整屏”的尺寸排版再缩小；离中心最近的一圈按两倍尺寸排版。
+      items.forEach((t, i) => { t.sz = i === 0 ? S * need : i < 25 ? S * 2 : S; t.f = S / t.sz; t.sc = t.f === 1 ? '' : ` scale(${t.f.toFixed(5)})`; });
+      space.innerHTML = items.map((t, i) => `<img class="hx-c" src="${i === 0 ? big(t.pic) : i < 25 ? mid(t.pic) : small(t.pic)}" alt="" decoding="async" draggable="false" data-k="${i}" style="width:${t.sz.toFixed(1)}px;height:${t.sz.toFixed(1)}px;left:${(-t.sz / 2).toFixed(1)}px;top:${(-t.sz / 2).toFixed(1)}px">`).join('');
+      els = [...space.children];
+      // 加载失败的封面换成另一张，不露出破图
+      els.forEach((e, i) => e.addEventListener('error', () => { const alt = pics[(i * 7 + 3) % pics.length]; if (e.dataset.alt !== alt) { e.dataset.alt = alt; e.src = small(alt); } else e.style.background = '#1a1a1a'; }, { once: false }));
+      if (REDUCE) items.forEach((t, i) => { els[i].style.transform = `translate3d(${t.x}px,${t.y}px,0)${t.sc}`; els[i].style.opacity = 1; });
+    };
+    build();
+    if (!pics.length) return;
+    if (REDUCE) { onStart && onStart(); return; }
+
+    let t0 = 0, sp = 0, mx = 0, my = 0, tmx = 0, tmy = 0, introDone = false;
+    const len = () => Math.max(1, el.offsetHeight - innerHeight);
     const frame = dt => {
       if (!t0) return false;
       const t = (performance.now() - t0) / 1000;
-      const a = ease(clamp(t / 1.1, 0, 1)), b = inout(clamp((t - .55) / 1.5, 0, 1));
-      const p = clamp(scrollY / (el.offsetHeight || innerHeight), 0, 1);
-      sp += (p - sp) * damp(.14, dt);
-      mx += (tmx - mx) * damp(.06, dt); my += (tmy - my) * damp(.06, dt);
-      // 封套：滑进来，滚动时往上飘一点
-      sleeve.style.opacity = a.toFixed(3);
-      sleeve.style.transform = `translate3d(${((1 - a) * 22).toFixed(2)}%,0,0)`;
-      // 黑胶：先藏在封套后面，再滑出来；滚动时继续往外滑
-      const out = (narrow() ? 40 : 46) * b + sp * 20;
-      vinyl.style.transform = `translate3d(${(-out).toFixed(2)}%,0,0)`;
-      vinyl.style.opacity = a.toFixed(3);              // 封套还没进来时，黑胶也不出现
-      // 转速：入场时从 0 转起来，滚动越多转得越快
-      ang += dt / 1000 * (1.6 * b + sp * 9);
-      spin.style.transform = `rotate(${ang.toFixed(4)}rad)`;
-      tilt.style.transform = `translate3d(0,${(-sp * 18).toFixed(2)}vh,0) rotateY(${(-mx * 14 - sp * 10).toFixed(2)}deg) rotateX(${(my * 10).toFixed(2)}deg)`;
-      main.style.transform = `translate3d(0,${(-sp * 60).toFixed(1)}px,0)`;
-      return true;                                  // 黑胶一直在转，只要首屏在屏幕上就继续
+      const p = clamp((scrollY - el.offsetTop) / len(), 0, 1);
+      sp += (p - sp) * damp(.16, dt); if (Math.abs(p - sp) < .0004) sp = p;
+      mx += (tmx - mx) * damp(.05, dt); my += (tmy - my) * damp(.05, dt);
+      // 镜头：先慢后快地推进
+      const zp = inout(clamp(sp / .92, 0, 1)), cam = zp * zEnd, ex = ease(clamp(sp / .55, 0, 1));
+      const swirl = (1 - ease(clamp(t / 2.6, 0, 1))) * -14;
+      space.style.transform = `translateZ(${cam.toFixed(1)}px) rotateX(${(my * 6 * (1 - zp)).toFixed(2)}deg) rotateY(${(mx * -8 * (1 - zp)).toFixed(2)}deg) rotateZ(${(swirl + sp * 6).toFixed(2)}deg)`;
+      let busy = false;
+      items.forEach((it, i) => {
+        const k = clamp((t - it.delay) / 1.7, 0, 1), e = 1 - Math.pow(1 - k, 4);
+        if (k < 1) busy = true;
+        const z = lerp(it.z0, 0, e) + it.jz * ex, zz = z + cam;
+        // 贴到镜头上的封面淡出，避免整屏糊满
+        let o = clamp(k * 2.4, 0, 1);
+        if (i) { if (zz > PERS - 40) o = 0; else if (zz > PERS * .7) o *= 1 - (zz - PERS * .7) / (PERS * .3 - 40); }
+        if (it.o !== o) { els[i].style.opacity = o.toFixed(3); if ((it.o > 0) !== (o > 0)) els[i].style.visibility = o > 0 ? '' : 'hidden'; it.o = o; }
+        if (o > 0) els[i].style.transform = `translate3d(${it.x.toFixed(1)}px,${it.y.toFixed(1)}px,${z.toFixed(1)}px) rotateZ(${(it.sp * (1 - e) * 180).toFixed(1)}deg)${it.sc}`;
+      });
+      if (!busy && !introDone) introDone = true;
+      // 暗角：推进时打开，看见封面原色
+      shade.style.opacity = (1 - ease(clamp(sp / .35, 0, 1)) * .85).toFixed(3);
+      // 大数字迎面放大、穿过镜头
+      const tp = clamp(sp / .3, 0, 1);
+      title.style.transform = `scale(${(1 + Math.pow(tp, 1.6) * 5).toFixed(3)})`;
+      title.style.opacity = (1 - clamp((tp - .35) / .55, 0, 1)).toFixed(3);
+      hint.style.opacity = (.6 * (1 - clamp(sp * 12, 0, 1))).toFixed(3);
+      const fo = clamp((sp - .8) / .14, 0, 1);
+      focus.style.opacity = fo.toFixed(3); focus.style.transform = `translate3d(0,${((1 - fo) * 30).toFixed(1)}px,0)`;
+      return busy || sp !== p || Math.abs(tmx - mx) > .001 || Math.abs(tmy - my) > .001;
     };
     const kick = loop(el, frame);
-    // 封套图片到了再开始入场（最多等 1.5 秒）
-    const begin = () => { if (!t0) { t0 = performance.now(); kick(); } };
-    if (sleeve.complete && sleeve.naturalWidth) requestAnimationFrame(begin); else { sleeve.addEventListener('load', begin, { once: true }); sleeve.addEventListener('error', begin, { once: true }); }
-    setTimeout(begin, 1500);
-    if (FINE) el.addEventListener('pointermove', e => { tmx = e.clientX / innerWidth - .5; tmy = e.clientY / innerHeight - .5; });
+    const begin = () => { if (!t0) { t0 = performance.now(); onStart && onStart(); kick(); } };
+    const first = els[0];
+    if (first.complete && first.naturalWidth) requestAnimationFrame(begin); else { first.addEventListener('load', begin, { once: true }); first.addEventListener('error', begin, { once: true }); }
+    setTimeout(begin, 1200);
+    let rw = innerWidth;
+    addEventListener('resize', () => { if (Math.abs(innerWidth - rw) < 80) return; rw = innerWidth; build(); items.forEach(it => it.o = -1); kick(); });
+    if (FINE) el.addEventListener('pointermove', e => { tmx = e.clientX / innerWidth - .5; tmy = e.clientY / innerHeight - .5; kick(); });
   };
 
   /* ---------- 2. 唱片箱 ---------- */
@@ -184,12 +231,12 @@
   };
 
   /* ---------- 3. 时间隧道（第三部分“这些年”）----------
-     整屏变黑并钉住；往下滚，镜头沿着时间往前走，每一年点下的红心封面从远处迎面飞过，中间是那一年的大字。
+     整屏变黑并钉住；往下滚，镜头沿着时间往前走，每一年喜欢上的歌从远处迎面飞过，中间是那一年的大字。
      只移动“镜头”这一层（一个 transform），封面本身不动，所以很省。 */
   window.mountTunnel = ({ el, years, card }) => {
     const Y = years.length;
     if (REDUCE || Y < 2) { el.remove(); return; }
-    const narrow = innerWidth < 720, per = narrow ? 9 : 20, D = 1500;     // 每一年在隧道里占的深度
+    const narrow = innerWidth < 720, per = narrow ? 9 : 20, D = 1500, PERS = 760;     // 每一年在隧道里占的深度；PERS 与 CSS 的 perspective 一致
     const space = el.querySelector('.tn-space'), yEl = el.querySelector('.tn-y'), sEl = el.querySelector('.tn-s'), lab = el.querySelector('.tn-label'), bar = el.querySelector('.tn-bar i'), ticks = el.querySelector('.tn-ticks');
     const rnd = (i, k) => { const a = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return a - Math.floor(a); };
     const items = [];
@@ -201,7 +248,7 @@
     let top = 0, len = 1, W = 0;
     const place = () => {
       W = Math.min(innerWidth, innerHeight * 1.7);
-      items.forEach((t, n) => { const a = rnd(t.i, 1) * Math.PI * 2, r = (narrow ? .36 : .32) * W + rnd(t.i, 2) * (narrow ? .22 : .22) * W;   // 中间留空给年份大字
+      items.forEach((t, n) => { const a = rnd(t.i, 1) * Math.PI * 2, r = (narrow ? .3 : .24) * W + rnd(t.i, 2) * (narrow ? .2 : .26) * W;   // 中间留空给年份大字
         t.x = Math.cos(a) * r; t.y = Math.sin(a) * r * (narrow ? 1.9 : .62);   // 竖屏把圈拉高，封面从字的上下方经过
         els[n].style.transform = `translate3d(${t.x.toFixed(1)}px,${t.y.toFixed(1)}px,${t.z.toFixed(1)}px)`; });
     };
@@ -212,10 +259,10 @@
       const p = clamp((scrollY - top) / len, 0, 1), target = lerp(START, END, p);
       cam += (target - cam) * damp(.12, dt); if (Math.abs(target - cam) < .5) cam = target;
       mx += (tmx - mx) * damp(.06, dt); my += (tmy - my) * damp(.06, dt);
-      space.style.transform = `translateZ(${cam.toFixed(1)}px) rotateX(${(my * 5).toFixed(2)}deg) rotateY(${(mx * 7).toFixed(2)}deg)`;
-      // 近处的淡出（快贴到镜头时），远处的淡入
-      items.forEach((t, n) => { const d = t.z + cam;
-        const o = d > 520 || d < -5200 ? 0 : d > 60 ? 1 - (d - 60) / 460 : d < -3400 ? (d + 5200) / 1800 : 1;
+      space.style.transform = `translateZ(${cam.toFixed(1)}px) rotateX(${(my * 5).toFixed(2)}deg) rotateY(${(mx * 7).toFixed(2)}deg) rotateZ(${(cam * .006).toFixed(2)}deg)`;
+      // 远处淡入；迎面飞来时一直放大到原来的好几倍，快贴到镜头时才淡出
+      items.forEach((t, n) => { const d = t.z + cam, near = PERS * .62, gone = PERS * .9;
+        const o = d > gone || d < -5200 ? 0 : d > near ? 1 - (d - near) / (gone - near) : d < -3400 ? (d + 5200) / 1800 : 1;
         if (t.o !== o) { const e = els[n]; e.style.opacity = o.toFixed(3); if ((t.o > 0) !== (o > 0)) e.style.visibility = o > 0 ? '' : 'hidden'; t.o = o; } });
       // 现在走到哪一年
       const k = clamp(Math.floor((cam + D * .55) / D), 0, Y - 1);

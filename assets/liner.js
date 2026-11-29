@@ -36,7 +36,7 @@
       const lines = [];
       if (first) lines.push(`第一次听它是 ${first[1]}，${first[2]}。`);
       if (topIn.length) lines.push(`2026 年 ${topIn.map(MZH).join('、')}，它是你那个月循环最多的歌。`);
-      if (liked) lines.push(`你在 ${ymd(liked.at)} 给它点了红心。`);
+      if (liked) lines.push(`你在 ${ymd(liked.at)} 把它加进了喜欢。`);
       const related = [...s.a.filter(a => N.artists[a] || C.artists[a]).map(a => ({ kind: 'artist', key: a, pic: (C.artists[a] || {}).pic, t: a, sub: 'Artist', round: true }))];
       const alKey = Object.keys(N.albums).find(k => al && k === al.n);
       if (alKey) related.push({ kind: 'album', key: alKey, pic: s.pic, t: `《${alKey}》`, sub: 'Album' });
@@ -56,7 +56,7 @@
       const facts = [...(n.facts || [])];
       if (a.albums) facts.push(['网易云收录', `${a.albums} 张专辑 · ${fmt(a.songs)} 首歌`]);
       return { kind, key, cover: a.pic || (songs[0] || {}).pic, round: true, kicker: 'Artist', title: key, sub: n.en || (a.alias || [])[0] || '',
-        tag: n.tagline, you: [[fmt(plays), '次播放'], [songs.length, '首进了 Top 100'], [liked, '首点了红心']], lines, credits: [], facts, story: n.story, next: n.next,
+        tag: n.tagline, you: [[fmt(plays), '次播放'], [songs.length, '首进了 Top 100'], [liked, '首在喜欢里']], lines, credits: [], facts, story: n.story, next: n.next,
         related: songs.slice(0, 5).map(s => ({ kind: 'song', key: s.id, pic: s.pic, t: s.n, sub: `${fmt(s.pc)} 次` })), sources: n.sources, caveat: n.caveat };
     }
     if (kind === 'album') {
@@ -66,7 +66,7 @@
       const liked = D.liked.filter(s => s.al === key && s.a.includes(n.artist)).length;
       const facts = [...n.facts]; if (al.size && !facts.some(f => f[0] === '曲目')) facts.push(['网易云曲目', `${al.size} 首`]);
       return { kind, key, cover: lead.pic, disc: true, kicker: 'Album', title: `《${key}》`, sub: `${n.artist}${al.pub > 0 ? ' — ' + new Date(al.pub).getFullYear() : ''}`,
-        tag: n.tagline, you: [[fmt(plays), '次播放'], [songs.length, '首进了 Top 100'], [liked, '首点了红心']], lines: [], credits: [], facts, story: n.story, next: n.tracks,
+        tag: n.tagline, you: [[fmt(plays), '次播放'], [songs.length, '首进了 Top 100'], [liked, '首在喜欢里']], lines: [], credits: [], facts, story: n.story, next: n.tracks,
         related: [{ kind: 'artist', key: n.artist, pic: (C.artists[n.artist] || {}).pic, t: n.artist, sub: 'Artist', round: true }, ...songs.map(s => ({ kind: 'song', key: s.id, pic: s.pic, t: s.n, sub: `${fmt(s.pc)} 次` }))],
         sources: n.sources, caveat: n.caveat };
     }
