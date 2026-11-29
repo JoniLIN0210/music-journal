@@ -47,9 +47,10 @@
       const js = await get(ROOT + 'assets/' + f);
       html = html.replace(new RegExp(`<script src="[^"]*${f.replace('.', '\\.')}"></script>`), `<script>${inline(js)}</script>`);
     }
-    html = html.replace(/<script src="[^"]*(source|stats|liner|credits|notes|music)\.js"><\/script>\n?/g, '')
-      .replace(/<script src="[^"]*music\.js"><\/script>/, `<script>window.MUSIC = ${inline(JSON.stringify(window.MUSIC))};</script>`)
-      .replace(/<script src="[^"]*listen2026\.js"><\/script>/, `<script>window.LISTEN = ${inline(JSON.stringify(window.LISTEN))};</script>`);
+    // 先把数据内联进去，再删掉其余外部脚本（data/music.js 和背景音乐 assets/music.js 同名，要分开处理）
+    html = html.replace(/<script src="[^"]*data\/music\.js"><\/script>/, () => `<script>window.MUSIC = ${inline(JSON.stringify(window.MUSIC))};</script>`)
+      .replace(/<script src="[^"]*data\/listen2026\.js"><\/script>/, () => `<script>window.LISTEN = ${inline(JSON.stringify(window.LISTEN))};</script>`)
+      .replace(/<script src="[^"]*(source|stats|liner|credits|notes|music)\.js"><\/script>\n?/g, '');
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
     a.download = `听歌手记-${window.MJ_RAW.music.profile.nick}${/\/2026\//.test(location.pathname) ? '-2026' : ''}.html`;

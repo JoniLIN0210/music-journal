@@ -4,62 +4,183 @@
 <meta charset="utf-8">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Ccircle cx=%228%22 cy=%228%22 r=%227%22/%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>做一张你自己的听歌手记</title>
-<meta name="description" content="用你的网易云听歌数据，生成一份黑白唱片风格的听歌手记和 2026 年度报告。数据只在你自己的浏览器里。">
+<title>做一份你自己的听歌手记</title>
+<meta name="description" content="用你的网易云听歌数据，三分钟生成一份黑白唱片风格的听歌手记和 2026 年度报告。数据只在你自己的浏览器里。">
+<meta property="og:title" content="做一份你自己的听歌手记">
+<meta property="og:description" content="网易云听歌数据 → 黑白唱片风格的听歌主页 + 2026 年度报告。电脑上点几下就好。">
 <link rel="stylesheet" href="../assets/base.css">
 <style>
 .top { position: sticky; top: 0; z-index: 20; background: var(--fg); color: var(--bg); height: 40px; display: flex; align-items: center; justify-content: space-between; }
 .top .l { display: flex; align-items: center; gap: 10px; }
-.hero { padding-top: 28px; padding-bottom: 72px; }
-.hero-meta { display: flex; justify-content: space-between; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
-.hero h1 { font-size: clamp(88px, 15.5vw, 260px); margin: 28px 0 0 -0.04em; }
-.hero .sub { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--pad); margin-top: 36px; border-top: 1px solid var(--line); padding-top: 18px; }
-.hero .sub h2 { grid-column: 1 / 8; font-family: var(--cjk); font-size: clamp(26px, 3vw, 44px); font-weight: 700; line-height: 1.25; }
-.hero .sub p { grid-column: 9 / 13; font-family: var(--cjk); color: var(--g3); font-size: 14px; }
-.hero .sub p a { color: var(--fg); text-decoration: underline; text-underline-offset: 3px; }
 
-.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--line); }
-.steps > div { padding: 16px var(--pad) 40px 0; border-right: 1px solid var(--hair); min-height: 360px; display: flex; flex-direction: column; }
-.steps > div + div { padding-left: var(--pad); }
-.steps > div:last-child { border-right: 0; }
-.steps .n { font-size: 96px; margin: 18px 0 24px; }
-.steps h3 { font-family: var(--cjk); font-size: 22px; font-weight: 700; line-height: 1.35; }
-.steps p { font-family: var(--cjk); color: var(--g3); margin-top: 10px; max-width: 26em; }
-.steps kbd { font: 600 11px/1 var(--sans); border: 1px solid var(--g2); padding: 2px 5px; color: var(--fg); }
-.steps .act { margin-top: auto; padding-top: 32px; }
+/* ---------- 首屏：一句话 + 效果预览 ---------- */
+.hero { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--pad); align-items: center; min-height: calc(100vh - 40px); padding-top: 48px; padding-bottom: 64px; }
+.hero-t { grid-column: 1 / 6; }
+.hero-t h1 { font-size: clamp(72px, 9.5vw, 168px); margin-left: -.04em; }
+.hero-t h2 { font-family: var(--cjk); font-size: clamp(22px, 2.2vw, 32px); font-weight: 800; line-height: 1.35; margin-top: 28px; }
+.hero-t p { font-family: var(--cjk); color: var(--g3); font-size: 15px; margin-top: 14px; max-width: 30em; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; }
+.chips span { font-family: var(--cjk); font-size: 12px; font-weight: 600; padding: 7px 12px; border: 1px solid var(--g2); }
+.cta { display: inline-flex; align-items: center; gap: 12px; margin-top: 36px; padding: 18px 28px; background: var(--fg); color: var(--bg); font: 700 16px/1 var(--cjk); transition: gap .3s; }
+.cta:hover { gap: 18px; }
+.cta-sub { display: block; margin-top: 12px; font-family: var(--cjk); font-size: 12px; color: var(--g3); }
+.cta-sub a { color: var(--fg); text-decoration: underline; text-underline-offset: 3px; }
+/* 叠在一起的效果预览，轮流放到最前面 */
+.pv { grid-column: 7 / 13; position: relative; aspect-ratio: 16 / 11; }
+.pv figure { position: absolute; width: 78%; aspect-ratio: 16 / 10; box-shadow: 0 30px 70px -20px rgba(0,0,0,.45); transition: transform 1s cubic-bezier(.2,.7,.2,1), opacity 1s, z-index 0s .5s; }
+.pv img { width: 100%; height: 100%; object-fit: cover; display: block; background: #111; }
+.pv figcaption { position: absolute; left: 0; bottom: -26px; font: 600 11px/1 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--g3); opacity: 0; transition: opacity .6s; }
+.pv figure[data-s="0"] { transform: translate(0, 0); z-index: 3; }
+.pv figure[data-s="0"] figcaption { opacity: 1; }
+.pv figure[data-s="1"] { transform: translate(14%, 12%) scale(.94); z-index: 2; opacity: .9; }
+.pv figure[data-s="2"] { transform: translate(28%, 24%) scale(.88); z-index: 1; opacity: .75; }
+.pv figure[data-s="3"] { transform: translate(28%, 24%) scale(.88); z-index: 0; opacity: 0; }
 
-/* 书签按钮：像一张唱片的标签 */
-.bm { display: inline-flex; align-items: center; gap: 12px; padding: 10px 20px 10px 10px; background: var(--fg); color: var(--bg); border-radius: 999px; cursor: grab;
-  font: 700 15px/1 var(--cjk); box-shadow: 0 10px 30px rgba(0,0,0,.18); transition: transform .3s cubic-bezier(.2,.7,.2,1); user-select: none; }
-.bm:hover { transform: translateY(-2px); }
+/* ---------- 电脑 / 手机提示 ---------- */
+.notice { display: none; margin: 0 var(--pad); padding: 20px; background: var(--fg); color: var(--bg); font-family: var(--cjk); }
+.notice.on { display: block; }
+.notice b { display: block; font-size: 18px; margin-bottom: 6px; }
+.notice p { opacity: .75; font-size: 14px; }
+.notice button { margin-top: 14px; padding: 12px 18px; background: var(--bg); color: var(--fg); border: 0; font: 700 14px/1 var(--cjk); cursor: pointer; }
+
+/* ---------- 生成好了 ---------- */
+.done { display: none; margin: 0 var(--pad) 0; padding: 28px; background: var(--fg); color: var(--bg); font-family: var(--cjk); align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+.done.on { display: flex; animation: pop .6s cubic-bezier(.2,.7,.2,1); }
+@keyframes pop { from { opacity: 0; transform: translateY(12px); } }
+.done b { display: block; font-size: clamp(22px, 2.4vw, 32px); }
+.done span { opacity: .65; font-size: 14px; }
+.done .go { display: flex; gap: 10px; flex-wrap: wrap; }
+.done a { padding: 14px 20px; background: var(--bg); color: var(--fg); font-weight: 700; }
+.done a.ghost { background: none; color: var(--bg); box-shadow: inset 0 0 0 1px rgba(255,255,255,.5); }
+
+/* ---------- 四步 ---------- */
+.how { padding-top: 120px; }
+.how-h { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--pad); border-top: 2px solid var(--fg); padding-top: 18px; margin-bottom: 24px; }
+.how-h .n { grid-column: 1 / 3; }
+.how-h h2 { grid-column: 3 / 13; font-size: clamp(64px, 9vw, 150px); }
+.how-h p { grid-column: 3 / 13; font-family: var(--cjk); font-size: 18px; font-weight: 700; margin-top: 18px; }
+.step { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--pad); align-items: center; padding: 56px 0; border-top: 1px solid var(--line); }
+.step .no { grid-column: 1 / 3; align-self: start; display: flex; flex-direction: column; gap: 14px; }
+.step .no b { font-size: clamp(56px, 6vw, 96px); font-stretch: 62%; font-weight: 800; line-height: .84; }
+.step .no i { width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--g2); display: grid; place-items: center; font-style: normal; font-size: 14px; color: transparent; transition: background .3s, color .3s, border-color .3s; }
+.step.ok .no i { background: var(--fg); border-color: var(--fg); color: var(--bg); }
+.step .tx { grid-column: 3 / 7; }
+.step h3 { font-family: var(--cjk); font-size: clamp(24px, 2.4vw, 34px); font-weight: 800; line-height: 1.3; }
+.step p { font-family: var(--cjk); color: var(--g3); font-size: 15px; margin-top: 12px; max-width: 28em; }
+.step p b { color: var(--fg); }
+.step .act { margin-top: 26px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.step .ill { grid-column: 8 / 13; }
+kbd { display: inline-block; min-width: 26px; text-align: center; font: 700 12px/1 var(--sans); border: 1px solid var(--g2); border-bottom-width: 2px; padding: 5px 7px; color: var(--fg); background: var(--bg); }
+.btn { display: inline-flex; align-items: center; gap: 10px; padding: 14px 20px; background: var(--fg); color: var(--bg); font: 700 14px/1 var(--cjk); border: 0; cursor: pointer; }
+.btn.ghost { background: none; color: var(--fg); box-shadow: inset 0 0 0 1px var(--fg); }
+.btn:hover { opacity: .85; }
+
+/* 书签按钮 */
+.bm { display: inline-flex; align-items: center; gap: 12px; padding: 12px 22px 12px 12px; background: var(--fg); color: var(--bg); border-radius: 999px; cursor: grab;
+  font: 800 16px/1 var(--cjk); box-shadow: 0 12px 30px rgba(0,0,0,.2); user-select: none; animation: bob 2.4s ease-in-out infinite; }
+.bm:active { cursor: grabbing; }
+@keyframes bob { 50% { transform: translateY(-4px); } }
 .bm .rec-i { position: relative; width: 30px; height: 30px; flex: none; }
 .bm .rec-i .spin { position: absolute; inset: 0; border-radius: 50%; animation: spin 1.8s linear infinite; }
 .bm .rec-i .lbl { position: absolute; inset: 32%; border-radius: 50%; background: #F2F2F2; }
-.drag { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-.drag .hint { font-family: var(--cjk); font-size: 12px; color: var(--g3); }
-.drag .hint.warn { color: var(--fg); font-weight: 600; }
-.btn { display: inline-block; padding: 12px 20px; background: var(--fg); color: var(--bg); font: 600 13px/1 var(--cjk); }
-.btn.ghost { background: none; color: var(--fg); box-shadow: inset 0 0 0 1px var(--fg); }
+.hint { font-family: var(--cjk); font-size: 13px; color: var(--g3); }
+.hint.warn { color: var(--fg); font-weight: 700; }
+.alt { margin-top: 22px; font-family: var(--cjk); font-size: 13px; }
+.alt summary { cursor: pointer; color: var(--g3); text-decoration: underline; text-underline-offset: 3px; list-style: none; }
+.alt summary::-webkit-details-marker { display: none; }
+.alt ol { margin-top: 12px; padding: 16px 18px; background: var(--g1); counter-reset: a; display: flex; flex-direction: column; gap: 8px; }
+.alt li { counter-increment: a; display: grid; grid-template-columns: 22px 1fr; }
+.alt li::before { content: counter(a) "."; font-weight: 700; }
+.alt button { font: 700 12px/1 var(--cjk); padding: 7px 10px; border: 1px solid var(--fg); background: var(--bg); cursor: pointer; margin-left: 6px; }
 
-.have { display: none; justify-content: space-between; align-items: center; gap: 16px; background: var(--g1); padding: 16px var(--pad); font-family: var(--cjk); }
-.have.on { display: flex; }
+/* ---------- 示意动画：一个小浏览器 ---------- */
+.mock { position: relative; aspect-ratio: 16 / 10.5; background: #fff; box-shadow: 0 0 0 1px var(--g2), 0 30px 60px -30px rgba(0,0,0,.35); overflow: hidden; font-family: var(--cjk); }
+.mk-top { height: 30px; display: flex; align-items: center; gap: 6px; padding: 0 10px; background: var(--g1); border-bottom: 1px solid var(--hair); }
+.mk-top i { width: 9px; height: 9px; border-radius: 50%; background: var(--g2); }
+.mk-url { margin-left: 10px; flex: 1; height: 18px; border-radius: 9px; background: #fff; font: 600 10px/18px var(--sans); color: var(--g3); padding-left: 10px; }
+.mk-bms { height: 26px; display: flex; align-items: center; gap: 14px; padding: 0 12px; border-bottom: 1px solid var(--hair); font-size: 10px; color: var(--g3); }
+.mk-bms .slot { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; background: var(--fg); color: #fff; font-weight: 700; opacity: 0; }
+.mk-body { position: absolute; inset: 56px 0 0; padding: 22px; }
+.mk-line { height: 8px; background: var(--g1); margin-bottom: 10px; }
+.mk-chip { position: absolute; display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px; border-radius: 999px; background: var(--fg); color: #fff; font-size: 12px; font-weight: 800; }
+.mk-cur { position: absolute; width: 18px; height: 18px; z-index: 5; pointer-events: none; }
+.mk-cur::before { content: ''; position: absolute; inset: 0; background: #000; clip-path: polygon(0 0, 0 85%, 28% 64%, 46% 100%, 60% 94%, 42% 60%, 78% 60%); filter: drop-shadow(0 0 0 #fff); }
+.mk-cur::after { content: ''; position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--fg); opacity: 0; }
+.mk-163 { position: absolute; inset: 56px 0 0; display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 8px; padding: 18px; align-content: start; }
+.mk-163 span { aspect-ratio: 1; background: linear-gradient(135deg, #e8e8e8, #cfcfcf); }
+.mk-163 span:nth-child(3n) { background: linear-gradient(135deg, #d9d9d9, #b8b8b8); }
+.mk-login { position: absolute; right: 14px; top: 64px; font-size: 10px; font-weight: 700; padding: 5px 10px; border: 1px solid var(--fg); background: #fff; }
+.mk-panel { position: absolute; right: 12px; bottom: 12px; width: 46%; background: #0A0A0A; color: #fff; padding: 12px; font-size: 10px; opacity: 0; transform: translateY(10px); }
+.mk-panel b { display: block; font-size: 12px; margin-bottom: 8px; }
+.mk-panel .row { display: flex; justify-content: space-between; padding: 3px 0; border-top: 1px solid #222; opacity: .6; }
+.mk-panel .bar { height: 2px; background: #333; margin: 8px 0; } .mk-panel .bar i { display: block; height: 100%; width: 0; background: #fff; }
+.mk-panel .go { margin-top: 6px; background: #fff; color: #000; text-align: center; padding: 6px; font-weight: 800; opacity: .3; }
+.mk-result { position: absolute; inset: 56px 0 0; background: #0A0A0A; color: #fff; display: grid; place-items: center; opacity: 0; }
+.mk-result b { font: 800 clamp(34px, 5vw, 64px)/1 var(--sans); font-stretch: 62%; }
+.mk-result .wall { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; padding: 4px; opacity: .35; }
+.mk-result .wall i { background: #444; aspect-ratio: 1; } .mk-result .wall i:nth-child(3n) { background: #666; } .mk-result .wall i:nth-child(5n) { background: #2a2a2a; }
+.mk-result b { position: relative; }
 
-.faq { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--pad); margin-top: 120px; border-top: 1px solid var(--line); padding-top: 14px; }
+/* 动画 1：从页面拖进书签栏 */
+.a1 .mk-chip { left: 38%; top: 58%; animation: a1chip 4.5s cubic-bezier(.5,0,.3,1) infinite; }
+.a1 .mk-cur { left: 47%; top: 64%; animation: a1cur 4.5s cubic-bezier(.5,0,.3,1) infinite; }
+.a1 .slot { animation: a1slot 4.5s infinite; }
+@keyframes a1chip { 0%, 18% { transform: none; opacity: 1; } 62% { transform: translate(-130%, -540%) scale(.85); opacity: 1; } 66%, 100% { transform: translate(-130%, -540%) scale(.85); opacity: 0; } }
+@keyframes a1cur { 0%, 18% { transform: none; } 62% { transform: translate(-260%, -1680%); } 100% { transform: translate(-260%, -1680%); } }
+@keyframes a1slot { 0%, 63% { opacity: 0; } 68%, 100% { opacity: 1; } }
+/* 动画 2：打开网易云、登录 */
+.a2 .mk-login { animation: a2login 3.6s infinite; }
+.a2 .mk-cur { right: 30px; top: 120px; animation: a2cur 3.6s infinite; }
+.a2 .mk-cur::after { animation: a2click 3.6s infinite; }
+@keyframes a2cur { 0%, 20% { transform: translate(-80px, 80px); } 50%, 100% { transform: translate(0, -42px); } }
+@keyframes a2click { 0%, 52% { opacity: 0; transform: scale(.4); } 58% { opacity: 1; } 70%, 100% { opacity: 0; transform: scale(1.6); } }
+@keyframes a2login { 0%, 58% { background: #fff; color: #000; } 64%, 100% { background: #0A0A0A; color: #fff; } }
+/* 动画 3：在网易云页面点书签，右下角读取 */
+.a3 .slot { opacity: 1; }
+.a3 .mk-cur { left: 22px; top: 120px; animation: a3cur 5s infinite; }
+.a3 .mk-cur::after { animation: a3click 5s infinite; }
+.a3 .mk-panel { animation: a3panel 5s infinite; }
+.a3 .mk-panel .bar i { animation: a3bar 5s infinite; }
+.a3 .mk-panel .go { animation: a3go 5s infinite; }
+@keyframes a3cur { 0%, 10% { transform: translate(60px, 40px); } 30%, 100% { transform: translate(10px, -78px); } }
+@keyframes a3click { 0%, 30% { opacity: 0; transform: scale(.4); } 36% { opacity: 1; } 48%, 100% { opacity: 0; transform: scale(1.6); } }
+@keyframes a3panel { 0%, 36% { opacity: 0; transform: translateY(10px); } 44%, 100% { opacity: 1; transform: none; } }
+@keyframes a3bar { 0%, 44% { width: 0; } 86%, 100% { width: 100%; } }
+@keyframes a3go { 0%, 86% { opacity: .3; } 90%, 100% { opacity: 1; } }
+/* 动画 4：点“打开我的听歌手记” */
+.a4 .slot { opacity: 1; }
+.a4 .mk-panel { opacity: 1; transform: none; animation: a4panel 4s infinite; }
+.a4 .mk-panel .bar i { width: 100%; }
+.a4 .mk-panel .go { opacity: 1; }
+.a4 .mk-cur { right: 22%; bottom: 20px; animation: a4cur 4s infinite; }
+.a4 .mk-cur::after { animation: a4click 4s infinite; }
+.a4 .mk-result { animation: a4res 4s infinite; }
+@keyframes a4cur { 0%, 10% { transform: translate(-60px, -50px); } 30%, 100% { transform: none; } }
+@keyframes a4click { 0%, 32% { opacity: 0; transform: scale(.4); } 38% { opacity: 1; } 50%, 100% { opacity: 0; transform: scale(1.6); } }
+@keyframes a4panel { 0%, 45% { opacity: 1; } 52%, 100% { opacity: 0; } }
+@keyframes a4res { 0%, 46% { opacity: 0; } 58%, 92% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .mock *, .mock *::before, .mock *::after, .bm { animation: none !important; } .a1 .slot, .mk-panel { opacity: 1; transform: none; } }
+
+/* ---------- FAQ ---------- */
+.faq { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--pad); margin-top: 120px; border-top: 2px solid var(--fg); padding-top: 18px; }
 .faq .n { grid-column: 1 / 3; }
-.faq h2 { grid-column: 3 / 9; font-size: clamp(56px, 8vw, 128px); }
+.faq h2 { grid-column: 3 / 13; font-size: clamp(56px, 8vw, 128px); }
 .faq dl { grid-column: 3 / 13; margin-top: 40px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--pad); }
 .faq dl div { border-top: 1px solid var(--hair); padding: 16px 0 28px; }
 .faq dt { font-family: var(--cjk); font-weight: 700; font-size: 16px; }
 .faq dd { font-family: var(--cjk); color: var(--g3); margin-top: 8px; max-width: 32em; }
-.faq dd a { color: var(--fg); text-decoration: underline; }
-.foot { margin-top: 140px; background: var(--fg); color: var(--bg); padding-top: 18px; padding-bottom: 28px; display: flex; justify-content: space-between; }
+.foot { margin-top: 140px; background: var(--fg); color: var(--bg); padding-top: 18px; padding-bottom: 28px; display: flex; justify-content: space-between; gap: 16px; }
 .foot a { text-decoration: underline; text-underline-offset: 3px; }
 
 @media (max-width: 900px) {
-  .steps { grid-template-columns: 1fr; }
-  .steps > div, .steps > div + div { border-right: 0; border-bottom: 1px solid var(--hair); padding: 16px 0 36px; min-height: 0; }
-  .hero .sub h2, .hero .sub p, .faq .n, .faq h2, .faq dl { grid-column: 1 / 13; }
-  .hero .sub p { margin-top: 14px; }
+  .hero { min-height: 0; padding-top: 32px; row-gap: 56px; }
+  .hero-t, .pv { grid-column: 1 / 13; }
+  .pv { margin-bottom: 24px; }
+  .how-h .n, .how-h h2, .how-h p { grid-column: 1 / 13; }
+  .step { row-gap: 28px; padding: 40px 0; }
+  .step .no { grid-column: 1 / 13; flex-direction: row; align-items: center; }
+  .step .tx, .step .ill { grid-column: 1 / 13; }
+  .faq .n, .faq h2, .faq dl { grid-column: 1 / 13; }
   .faq dl { grid-template-columns: 1fr; }
 }
 </style>
@@ -67,43 +188,92 @@
 <body>
 <header class="top pad cap"><span class="l"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>Listening Journal · 听歌手记</span><a href="../">See an example →</a></header>
 
-<div class="have" id="have"><span>这台电脑上已经有你生成过的听歌手记。</span><span><a class="btn" href="../?me">打开我的 →</a></span></div>
-
 <main>
   <section class="hero pad">
-    <div class="hero-meta cap"><span>For NetEase Cloud Music · 网易云音乐</span><span class="g">Free · No sign-up · Stays in your browser</span></div>
-    <h1 class="xl">Make your own</h1>
-    <div class="sub">
-      <h2>把你在网易云听过的歌，做成一张黑白唱片风格的听歌手记，外加一份 2026 年度报告。</h2>
-      <p>听歌时长、听歌年历、最晚的时刻、年度之歌、年度艺人、每一首喜欢的歌……全部来自你自己的数据。<br><br>先看看示例：<a href="../">听歌手记</a> · <a href="../2026/">2026 年度报告</a></p>
+    <div class="hero-t">
+      <span class="cap g">For NetEase Cloud Music · 网易云音乐</span>
+      <h1 class="xl">Make<br>your own</h1>
+      <h2>用你在网易云听过的歌，<br>做一份你自己的听歌手记。</h2>
+      <p>一个黑白唱片风格的听歌主页：封面墙、反复按下的歌、反复回到的人、这些年喜欢上的歌；外加一份 2026 年度报告。全部来自你自己的数据。</p>
+      <div class="chips"><span>免费</span><span>不用注册</span><span>电脑上 3 分钟</span><span>数据不上传</span></div>
+      <a class="cta" href="#how">开始做我的 <span aria-hidden="true">↓</span></a>
+      <span class="cta-sub">先看看效果：<a href="../">示例主页</a> · <a href="../2026/">示例年度报告</a></span>
+    </div>
+    <div class="pv" id="pv" aria-label="效果预览">
+      <figure data-s="0"><img src="p-home.webp" alt="听歌主页首屏：封面墙和累计播放次数"><figcaption>主页 · 封面墙</figcaption></figure>
+      <figure data-s="1"><img src="p-zoom.webp" alt="往下滚时封面向四周炸开" loading="lazy"><figcaption>往下滚 · 推进到第一名</figcaption></figure>
+      <figure data-s="2"><img src="p-report.webp" alt="2026 年度报告封面" loading="lazy"><figcaption>2026 年度报告</figcaption></figure>
+      <figure data-s="3"><img src="p-artist.webp" alt="年度艺人" loading="lazy"><figcaption>年度艺人</figcaption></figure>
     </div>
   </section>
 
-  <section class="pad">
-    <div class="steps">
-      <div><span class="cap">Step</span><div class="n xl">01</div>
-        <h3>把下面这个按钮，拖到浏览器的书签栏。</h3>
-        <p>看不到书签栏？按 <kbd>⌘</kbd> <kbd>⇧</kbd> <kbd>B</kbd>（Windows 是 <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>B</kbd>）把它打开。需要用电脑上的 Chrome、Edge 或 Safari。</p>
-        <div class="act drag"><a class="bm" id="bm" href="#" title="拖到书签栏"><span class="rec-i"><span class="spin vinyl-face"><span class="lbl"></span></span><span class="sheen"></span></span>听歌手记</a><span class="hint" id="hint">← 按住拖上去</span></div></div>
-      <div><span class="cap">Step</span><div class="n xl">02</div>
-        <h3>打开网易云音乐网页版并登录，点一下这个书签。</h3>
-        <p>右下角会出现一张转动的小唱片，开始读取你的排行、歌单、喜欢的音乐和听歌月报。一般 10–30 秒，喜欢的歌越多越久。</p>
-        <div class="act"><a class="btn ghost" href="https://music.163.com/" target="_blank" rel="noopener">打开 music.163.com ↗</a></div></div>
-      <div><span class="cap">Step</span><div class="n xl">03</div>
-        <h3>读完后点“打开我的听歌手记”。</h3>
-        <p>会在新标签页里生成你的主页和年度报告。之后在这台电脑上随时回来都能打开；也可以把页面下载成一个文件留存或发给朋友。</p>
-        <div class="act"><a class="btn ghost" href="../2026/">先看示例年度报告 →</a></div></div>
+  <div class="notice" id="notice"></div>
+  <div class="done" id="done"><div><b id="done-t">你的听歌手记做好了</b><span>保存在这台电脑的浏览器里，随时回到这个页面都能打开。</span></div>
+    <div class="go"><a href="../?me">打开我的主页 →</a><a href="../2026/?me">我的年度报告 →</a><a class="ghost" href="#how" id="redo">用最新数据重做</a></div></div>
+
+  <section class="how pad" id="how">
+    <div class="how-h"><span class="n cap">How · 怎么做</span><h2 class="xl">4 steps</h2><p>照着下面四步做，第一次大约 3 分钟。以后更新只要做第 3、4 步。</p></div>
+
+    <div class="step" id="s1">
+      <div class="no"><b>01</b><i>✓</i></div>
+      <div class="tx"><h3>把黑色按钮拖到书签栏</h3>
+        <p>用鼠标<b>按住</b>下面的“听歌手记”，<b>拖到</b>浏览器地址栏下方的书签栏里，松手。它就变成了一个书签。</p>
+        <p id="kb">看不到书签栏？先按 <kbd>⌘</kbd> <kbd>⇧</kbd> <kbd>B</kbd> 把它打开。</p>
+        <div class="act"><a class="bm" id="bm" href="#" title="按住拖到书签栏" draggable="true"><span class="rec-i"><span class="spin vinyl-face"><span class="lbl"></span></span><span class="sheen"></span></span>听歌手记</a><span class="hint" id="hint">← 按住，拖到书签栏</span></div>
+        <details class="alt"><summary>拖不上去？换一种方法手动添加</summary>
+          <ol><li><span>点这里复制书签地址：<button id="copy">复制</button><span class="hint" id="copied"></span></span></li>
+            <li><span>在书签栏上<b>点右键</b>，选“添加网页”（Safari：先随便收藏一个网页，再右键“编辑地址”）。</span></li>
+            <li><span>名称写“听歌手记”，网址<b>粘贴</b>刚才复制的内容，保存。</span></li></ol></details>
+      </div>
+      <div class="ill"><div class="mock a1" aria-hidden="true"><div class="mk-top"><i></i><i></i><i></i><span class="mk-url">jonilin0210.github.io/music-journal/make</span></div>
+        <div class="mk-bms"><span>书签栏</span><span class="slot">● 听歌手记</span></div>
+        <div class="mk-body"><div class="mk-line" style="width:60%"></div><div class="mk-line" style="width:40%"></div><div class="mk-line" style="width:52%"></div></div>
+        <span class="mk-chip">● 听歌手记</span><span class="mk-cur"></span></div></div>
+    </div>
+
+    <div class="step" id="s2">
+      <div class="no"><b>02</b><i>✓</i></div>
+      <div class="tx"><h3>打开网易云音乐网页版，登录</h3>
+        <p>点下面的按钮，在新标签页打开 <b>music.163.com</b>。右上角如果显示“登录”，用手机网易云扫码登录；已经登录的直接下一步。</p>
+        <div class="act"><a class="btn" id="open163" href="https://music.163.com/" target="_blank" rel="noopener">打开网易云网页版 ↗</a></div></div>
+      <div class="ill"><div class="mock a2" aria-hidden="true"><div class="mk-top"><i></i><i></i><i></i><span class="mk-url">music.163.com</span></div>
+        <div class="mk-bms"><span>书签栏</span><span class="slot" style="opacity:1">● 听歌手记</span></div>
+        <div class="mk-163"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div><span class="mk-login">登录</span><span class="mk-cur"></span></div></div>
+    </div>
+
+    <div class="step" id="s3">
+      <div class="no"><b>03</b><i>✓</i></div>
+      <div class="tx"><h3>在网易云页面上，点一下书签栏里的“听歌手记”</h3>
+        <p>网易云页面右下角会出现一个黑色小窗，开始读取你的听歌排行、喜欢的音乐和每月听歌报告。一般 <b>10–30 秒</b>，别关掉那个页面。</p></div>
+      <div class="ill"><div class="mock a3" aria-hidden="true"><div class="mk-top"><i></i><i></i><i></i><span class="mk-url">music.163.com</span></div>
+        <div class="mk-bms"><span class="slot">● 听歌手记</span></div>
+        <div class="mk-163"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+        <div class="mk-panel"><b>正在读取…</b><div class="row"><span>听歌排行</span><span>100 首</span></div><div class="row"><span>喜欢的音乐</span><span>526 首</span></div><div class="row"><span>听歌月报</span><span>11 月</span></div><div class="bar"><i></i></div><div class="go">打开我的听歌手记 →</div></div>
+        <span class="mk-cur"></span></div></div>
+    </div>
+
+    <div class="step" id="s4">
+      <div class="no"><b>04</b><i>✓</i></div>
+      <div class="tx"><h3>读完后，点小窗里的“打开我的听歌手记”</h3>
+        <p>会在新标签页打开你自己的主页和年度报告。这个页面也会自动变成“做好了”，以后回来随时能打开。</p>
+        <p>页面左下角可以<b>下载成一个文件</b>，发给朋友或者传到手机上看。</p></div>
+      <div class="ill"><div class="mock a4" aria-hidden="true"><div class="mk-top"><i></i><i></i><i></i><span class="mk-url">music.163.com</span></div>
+        <div class="mk-bms"><span class="slot">● 听歌手记</span></div>
+        <div class="mk-163"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+        <div class="mk-panel"><b>读完了</b><div class="row"><span>听歌排行</span><span>100 首</span></div><div class="row"><span>喜欢的音乐</span><span>526 首</span></div><div class="bar"><i></i></div><div class="go">打开我的听歌手记 →</div></div>
+        <div class="mk-result"><div class="wall"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><b>13,957</b></div>
+        <span class="mk-cur"></span></div></div>
     </div>
   </section>
 
   <section class="faq pad">
     <span class="n cap">FAQ</span><h2 class="xl">Notes</h2>
     <dl>
-      <div><dt>我的数据会被上传吗？</dt><dd>不会。书签只是在你自己已登录的网易云页面里读数据，读完直接交给这个页面，保存在你这台电脑的浏览器里（localStorage）。没有任何服务器经手，也拿不到你的密码。</dd></div>
-      <div><dt>那你统计了什么？</dt><dd>只统计有多少人打开过这个页面、生成过多少份手记，用的是不记录个人信息、不用 cookie 的 <a href="https://www.goatcounter.com/" target="_blank" rel="noopener">GoatCounter</a>。不包含任何听歌数据。</dd></div>
-      <div><dt>为什么手机上用不了？</dt><dd>手机浏览器基本不支持书签小工具，网易云 App 里也拿不到这些数据。用电脑生成后，可以把页面下载下来发到手机上看。</dd></div>
-      <div><dt>为什么有的部分是空的？</dt><dd>听歌排行如果在网易云里设成了不公开、或者今年刚注册，对应的章节会自动隐藏。年度之歌和年度艺人是用每个月前几名累加估算的，是下限。</dd></div>
-      <div><dt>怎么更新或删除？</dt><dd>再点一次书签就会用最新数据覆盖。生成的页面左下角有“清除数据”，点了就从这台电脑上删掉。</dd></div>
+      <div><dt>我的数据会被上传吗？</dt><dd>不会。书签只是在你自己已登录的网易云页面里读数据，读完直接交给这个页面，保存在你这台电脑的浏览器里。没有任何服务器经手，也拿不到你的密码。</dd></div>
+      <div><dt>手机上能做吗？</dt><dd>不能。手机浏览器不支持书签小工具，网易云 App 里也拿不到这些数据。请用电脑上的 Chrome、Edge 或 Safari 做；做好后下载成文件，就能发到手机上看。</dd></div>
+      <div><dt>为什么有的部分是空的？</dt><dd>听歌排行如果在网易云里设成了不公开，或者今年才开始用网易云，对应的部分会自动隐藏。年度之歌和年度艺人是用每个月前几名累加估算的。</dd></div>
+      <div><dt>怎么更新或删除？</dt><dd>在网易云页面再点一次书签，就会用最新数据覆盖。生成的页面左下角有“清除数据”，点了就从这台电脑上删掉。</dd></div>
+      <div><dt>生成的页面别人能看到吗？</dt><dd>只存在你这台电脑上，别人打开网址看到的是示例。想给朋友看，就用页面左下角的“下载这一页”，把文件发给对方。</dd></div>
       <div><dt>这是网易云官方的吗？</dt><dd>不是，是一个个人做的小项目，和网易云音乐没有关系。</dd></div>
     </dl>
   </section>
@@ -113,13 +283,45 @@
 
 <script src="../assets/stats.js"></script>
 <script>
+const $ = s => document.querySelector(s);
 const BASE = new URL('..', location.href).href;
 const code = `(function(){var s=document.createElement('script');s.src='${BASE}make/collect.js?t='+Date.now();document.body.appendChild(s);})();`;
-const bm = document.getElementById('bm'), hint = document.getElementById('hint');
-bm.href = 'javascript:' + encodeURIComponent(code);
-bm.addEventListener('click', e => { e.preventDefault(); hint.textContent = '要拖到书签栏，不是点击它 ↑'; hint.classList.add('warn'); });
-bm.addEventListener('dragstart', () => mjCount('event/bookmark-drag', '拖动了书签'));
-if (localStorage.getItem('mj:data')) document.getElementById('have').classList.add('on');
+const URL_BM = 'javascript:' + encodeURIComponent(code);
+const bm = $('#bm'), hint = $('#hint');
+bm.href = URL_BM;
+const mark = id => $(id).classList.add('ok');
+bm.addEventListener('click', e => { e.preventDefault(); hint.textContent = '要按住拖到书签栏，不是点它 ↑'; hint.classList.add('warn'); });
+bm.addEventListener('dragstart', () => { window.mjCount && mjCount('event/bookmark-drag', '拖动了书签'); });
+bm.addEventListener('dragend', () => { mark('#s1'); hint.textContent = '拖好了？书签栏里应该多了一个“听歌手记”。'; hint.classList.remove('warn'); });
+$('#copy').onclick = async () => { try { await navigator.clipboard.writeText(URL_BM); $('#copied').textContent = ' 已复制 ✓'; mark('#s1'); } catch (e) { prompt('复制下面这段：', URL_BM); } };
+$('#open163').addEventListener('click', () => mark('#s2'));
+
+// 快捷键按系统显示
+const mac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+if (!mac) $('#kb').innerHTML = '看不到书签栏？先按 <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>B</kbd> 把它打开。';
+
+// 手机 / 微信里打开：提示换到电脑
+const ua = navigator.userAgent, wx = /MicroMessenger/i.test(ua), phone = /Android|iPhone|iPad|iPod|Mobile/i.test(ua) && !/Macintosh/.test(ua) || (matchMedia('(pointer: coarse)').matches && !matchMedia('(hover: hover)').matches);
+if (wx || phone) {
+  const n = $('#notice'); n.classList.add('on');
+  n.innerHTML = wx ? '<b>请在电脑上打开这个页面</b><p>微信里没法用书签。复制链接，发到电脑上（比如“文件传输助手”），用 Chrome、Edge 或 Safari 打开。</p><button id="cp">复制链接</button>'
+    : '<b>请在电脑上打开这个页面</b><p>手机浏览器不支持书签小工具。复制链接发到电脑上，用 Chrome、Edge 或 Safari 打开就能做。</p><button id="cp">复制链接</button>';
+  $('#cp').onclick = async () => { try { await navigator.clipboard.writeText(location.href.split('#')[0]); $('#cp').textContent = '已复制 ✓'; } catch (e) { prompt('复制这个链接：', location.href.split('#')[0]); } };
+}
+
+// 已经做好了（包括在另一个标签页里刚刚做好）：显示“做好了”
+const showDone = () => { let d = null; try { d = JSON.parse(localStorage.getItem('mj:data')); } catch (e) {}
+  if (!d || !d.music) return; $('#done').classList.add('on'); $('#done-t').textContent = `${d.music.profile.nick}，你的听歌手记做好了`;
+  ['#s1', '#s2', '#s3', '#s4'].forEach(mark); };
+showDone();
+addEventListener('storage', e => { if (e.key === 'mj:data') { showDone(); $('#done').scrollIntoView({ behavior: 'smooth', block: 'center' }); } });
+$('#redo').onclick = e => { e.preventDefault(); $('#s3').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+
+// 效果预览轮播
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const fs = [...document.querySelectorAll('#pv figure')];
+  setInterval(() => fs.forEach(f => f.dataset.s = (+f.dataset.s + fs.length - 1) % fs.length), 3200);
+}
 </script>
 </body>
 </html>
