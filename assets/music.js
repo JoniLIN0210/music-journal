@@ -48,7 +48,7 @@
   const play = async () => {
     load();
     if (a.dataset.start) { const t = +a.dataset.start; delete a.dataset.start; a.addEventListener('loadedmetadata', () => { a.currentTime = t; }, { once: true }); }
-    try { await a.play(); state(true); el.classList.add('heard'); ramp(VOL, 4000); return true; } catch (e) { return false; }
+    try { await a.play(); state(true); el.classList.remove('wait'); el.classList.add('heard'); ramp(VOL, 4000); return true; } catch (e) { return false; }
   };
   const pause = () => { state(false); ramp(0, 900, () => a.pause()); };
 
